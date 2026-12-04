@@ -1,0 +1,156 @@
+{
+  "total_masks": 16384,
+  "total_eligible": 6419,
+  "total_ineligible": 9965,
+  "by_sensor_count": {
+    "0": {
+      "total": 1,
+      "eligible": 0,
+      "ineligible": 1
+    },
+    "1": {
+      "total": 14,
+      "eligible": 0,
+      "ineligible": 14
+    },
+    "2": {
+      "total": 91,
+      "eligible": 0,
+      "ineligible": 91
+    },
+    "3": {
+      "total": 364,
+      "eligible": 0,
+      "ineligible": 364
+    },
+    "4": {
+      "total": 1001,
+      "eligible": 0,
+      "ineligible": 1001
+    },
+    "5": {
+      "total": 2002,
+      "eligible": 0,
+      "ineligible": 2002
+    },
+    "6": {
+      "total": 3003,
+      "eligible": 0,
+      "ineligible": 3003
+    },
+    "7": {
+      "total": 3432,
+      "eligible": 0,
+      "ineligible": 3432
+    },
+    "8": {
+      "total": 3003,
+      "eligible": 2957,
+      "ineligible": 46
+    },
+    "9": {
+      "total": 2002,
+      "eligible": 1992,
+      "ineligible": 10
+    },
+    "10": {
+      "total": 1001,
+      "eligible": 1000,
+      "ineligible": 1
+    },
+    "11": {
+      "total": 364,
+      "eligible": 364,
+      "ineligible": 0
+    },
+    "12": {
+      "total": 91,
+      "eligible": 91,
+      "ineligible": 0
+    },
+    "13": {
+      "total": 14,
+      "eligible": 14,
+      "ineligible": 0
+    },
+    "14": {
+      "total": 1,
+      "eligible": 1,
+      "ineligible": 0
+    }
+  },
+  "by_modality_count": {
+    "0": {
+      "total": 1,
+      "eligible": 0,
+      "ineligible": 1
+    },
+    "1": {
+      "total": 83,
+      "eligible": 0,
+      "ineligible": 83
+    },
+    "2": {
+      "total": 1342,
+      "eligible": 0,
+      "ineligible": 1342
+    },
+    "3": {
+      "total": 5274,
+      "eligible": 1108,
+      "ineligible": 4166
+    },
+    "4": {
+      "total": 6849,
+      "eligible": 3224,
+      "ineligible": 3625
+    },
+    "5": {
+      "total": 2835,
+      "eligible": 2087,
+      "ineligible": 748
+    }
+  },
+  "representative_real_inference_checks": {
+    "14ch_5mod_complete": {
+      "coverage_status": "COMPLETE",
+      "eligible": true,
+      "n_missing_from_upload": 0
+    },
+    "13ch_5mod_partial": {
+      "coverage_status": "PARTIAL",
+      "eligible": true,
+      "n_missing_from_upload": 1
+    },
+    "10ch_4mod_partial": {
+      "coverage_status": "PARTIAL",
+      "eligible": true,
+      "n_missing_from_upload": 4
+    },
+    "8ch_3mod_eligible": {
+      "coverage_status": "PARTIAL",
+      "eligible": true,
+      "n_missing_from_upload": 6
+    },
+    "8ch_2mod_ineligible": {
+      "coverage_status": "INSUFFICIENT_COVERAGE",
+      "eligible": false,
+      "analysis_status": "INSUFFICIENT_SENSOR_COVERAGE"
+    },
+    "10ch_2mod_ineligible": {
+      "coverage_status": "INSUFFICIENT_COVERAGE",
+      "eligible": false,
+      "analysis_status": "INSUFFICIENT_SENSOR_COVERAGE"
+    },
+    "7ch_5mod_ineligible": {
+      "coverage_status": "INSUFFICIENT_COVERAGE",
+      "eligible": false,
+      "analysis_status": "INSUFFICIENT_SENSOR_COVERAGE"
+    },
+    "1ch_1mod_ineligible": {
+      "coverage_status": "INSUFFICIENT_COVERAGE",
+      "eligible": false,
+      "analysis_status": "INSUFFICIENT_SENSOR_COVERAGE"
+    }
+  }
+}

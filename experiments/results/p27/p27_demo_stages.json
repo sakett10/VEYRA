@@ -1,0 +1,133 @@
+{
+  "stage_1_healthy": {
+    "joint_state": "HEALTHY_EQUIP_HEALTHY_SENSORS",
+    "n_faulty": 0,
+    "mean_reliability": 0.9999
+  },
+  "stage_2_simultaneous_faults": {
+    "joint_state": "MULTIPLE_SIMULTANEOUS_SENSOR_FAULTS",
+    "n_faulty": 2,
+    "faulty_sensors": [
+      "PS1",
+      "FS1"
+    ]
+  },
+  "stage_3_equipment_degradation": {
+    "joint_state": "MULTIPLE_SIMULTANEOUS_SENSOR_FAULTS",
+    "equipment_degraded": true,
+    "cooler_pred": 3,
+    "cooler_true": 3
+  },
+  "stage_4_adaptive_reconstruction": {
+    "target": "PS1",
+    "selected_expert": "REGIME_CONDITIONED",
+    "y_regime_conditioned": 172.734,
+    "y_cross_modal": 172.931,
+    "y_statistical": 171.869,
+    "disagreement_norm": 0.504,
+    "gate_decision": "DEGRADED",
+    "ps1_true": 172.836,
+    "ps1_abs_err": 0.102
+  },
+  "stage_5_active_acquisition": {
+    "recommended_sensor": "PS2",
+    "recommended_modality": "pressure",
+    "expected_reduction_pct": 0.0,
+    "explanation": "PS1 (pressure) reconstruction width is 0.25*sigma with 4/5 modalities available. Acquiring PS2 (pressure) yields the largest estimated conformal width reduction (0.0%)."
+  },
+  "stage_6_evidence_destruction": {
+    "joint_state": "INSUFFICIENT_EVIDENCE",
+    "ps1_gate_decision": "REJECT",
+    "ps1_gated_reconstructed": null
+  },
+  "stage_7_sensor_recovery": [
+    {
+      "cycle": 1,
+      "state": "RECOVERING",
+      "trust_score": 0.2,
+      "clean_streak": 1,
+      "reason": "entered_recovering_streak_1"
+    },
+    {
+      "cycle": 2,
+      "state": "RECOVERING",
+      "trust_score": 0.4,
+      "clean_streak": 2,
+      "reason": "recovering_streak_2_of_3"
+    },
+    {
+      "cycle": 3,
+      "state": "VALIDATED",
+      "trust_score": 0.65,
+      "clean_streak": 3,
+      "reason": "validated_after_3_clean_cycles"
+    },
+    {
+      "cycle": 4,
+      "state": "HEALTHY",
+      "trust_score": 0.96,
+      "clean_streak": 4,
+      "reason": "readmitted_to_healthy_after_validation"
+    },
+    {
+      "cycle": 5,
+      "state": "HEALTHY",
+      "trust_score": 0.96,
+      "clean_streak": 5,
+      "reason": "healthy_confirmed"
+    }
+  ],
+  "stage_8_forensic_ps1_trace": {
+    "decision_id": "C384-PS1-0",
+    "timestamp_or_cycle": 384,
+    "target_sensor": "PS1",
+    "original_value": 214.8881862497518,
+    "detected_fault_type": "CORRUPTED_FAULT",
+    "fault_severity": 0.9941052787939014,
+    "operating_regime": 3,
+    "sensor_reliability_before": 0.005894721206098574,
+    "sensor_reliability_after": 0.1536399750926341,
+    "supporting_sensors": [
+      "PS2",
+      "PS3",
+      "PS4",
+      "PS5",
+      "PS6",
+      "EPS1",
+      "FS2",
+      "TS2",
+      "TS4",
+      "VS1"
+    ],
+    "supporting_modalities": [
+      "flow",
+      "power",
+      "pressure",
+      "temperature",
+      "vibration"
+    ],
+    "rejected_evidence": [
+      "PS1",
+      "FS1",
+      "TS1",
+      "TS3"
+    ],
+    "selected_reconstruction_expert": "REGIME_CONDITIONED",
+    "expert_predictions": {
+      "TEMPORAL": null,
+      "CROSS_MODAL": 172.93093339697694,
+      "REGIME_CONDITIONED": 172.7344724545588,
+      "STATISTICAL": 171.8692034154664
+    },
+    "expert_disagreement": 0.5038800368312074,
+    "reconstructed_value": 172.7344724545588,
+    "uncertainty_lower": 170.62736380983546,
+    "uncertainty_upper": 174.84158109928217,
+    "uncertainty_width": 4.214217289446681,
+    "evidence_gate_state": "DEGRADED",
+    "decision_reason": "Gate=DEGRADED; n_supp=10; sparse_fallback=True; pathway_discrepancy=0.09",
+    "recovery_state": "QUARANTINED",
+    "model_version": "VEYRA-RA-EGCR-P26",
+    "calibration_version": "val-dedup-detector-v1"
+  }
+}

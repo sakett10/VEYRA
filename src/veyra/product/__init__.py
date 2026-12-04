@@ -1,0 +1,76 @@
+"""VEYRA Product Ingestion, Explanation & External Validation Package (P29)."""
+
+from veyra.product.eligibility import CoverageEligibilityAssessment, assess_coverage_eligibility
+from veyra.product.explanations import (
+    SUSPECT_THRESHOLD_FRACTION,
+    SensorDisplayStatus,
+    SensorEvidenceState,
+    SensorExplanationRecord,
+    build_dataset_analysis_summary,
+    build_insufficient_coverage_assessment,
+    build_sensor_explanations,
+    classify_sensor_evidence_state,
+    explanations_to_csv,
+    explanations_to_json,
+    multi_cycle_summary_to_csv,
+    multi_cycle_summary_to_json,
+    resolve_sensor_threshold,
+)
+from veyra.product.external_adapter import (
+    PADERBORN_CHANNELS,
+    PADERBORN_MODALITIES,
+    ExternalValidationReport,
+    evaluate_external_multisignal_domain,
+    summarize_window_features,
+)
+from veyra.product.ingestion import (
+    BinaryFormatSpec,
+    ChannelProfile,
+    DataQualityFinding,
+    DatasetScanReport,
+    ScanStatus,
+    UniversalIngestionResult,
+    ingest_uploaded_files,
+)
+from veyra.product.real_data import (
+    CHANNEL_UNITS,
+    AnalysisMetadata,
+    IngestionValidationResult,
+    ingest_manual_input,
+    validate_and_ingest_csv,
+)
+
+__all__ = [
+    "AnalysisMetadata",
+    "BinaryFormatSpec",
+    "CHANNEL_UNITS",
+    "ChannelProfile",
+    "CoverageEligibilityAssessment",
+    "DataQualityFinding",
+    "DatasetScanReport",
+    "ExternalValidationReport",
+    "IngestionValidationResult",
+    "PADERBORN_CHANNELS",
+    "PADERBORN_MODALITIES",
+    "SUSPECT_THRESHOLD_FRACTION",
+    "ScanStatus",
+    "SensorDisplayStatus",
+    "SensorEvidenceState",
+    "SensorExplanationRecord",
+    "UniversalIngestionResult",
+    "assess_coverage_eligibility",
+    "build_dataset_analysis_summary",
+    "build_insufficient_coverage_assessment",
+    "build_sensor_explanations",
+    "classify_sensor_evidence_state",
+    "evaluate_external_multisignal_domain",
+    "explanations_to_csv",
+    "explanations_to_json",
+    "ingest_manual_input",
+    "ingest_uploaded_files",
+    "multi_cycle_summary_to_csv",
+    "multi_cycle_summary_to_json",
+    "resolve_sensor_threshold",
+    "summarize_window_features",
+    "validate_and_ingest_csv",
+]

@@ -1,0 +1,48 @@
+{
+  "created_at_utc": "2026-12-01T09:56:10.724291+00:00",
+  "phase": "P09",
+  "seed": 20261201,
+  "bootstrap_seed": 20261208,
+  "bootstrap_iterations": 2000,
+  "default_threshold": 0.5,
+  "calibrated_thresholds": {
+    "regime_a_unseen_benign": {
+      "PS1": 0.55,
+      "PS2": 0.35,
+      "PS3": 0.9,
+      "PS4": 0.8,
+      "PS5": 0.25,
+      "PS6": 0.4,
+      "EPS1": 0.4,
+      "FS1": 0.5,
+      "FS2": 0.15,
+      "TS1": 0.4,
+      "TS2": 0.5,
+      "TS3": 0.1,
+      "TS4": 0.1,
+      "VS1": 0.3
+    },
+    "regime_b_benign_aware": {
+      "PS1": 0.5,
+      "PS2": 0.5,
+      "PS3": 0.15,
+      "PS4": 0.9,
+      "PS5": 0.15,
+      "PS6": 0.1,
+      "EPS1": 0.15,
+      "FS1": 0.2,
+      "FS2": 0.1,
+      "TS1": 0.5,
+      "TS2": 0.1,
+      "TS3": 0.1,
+      "TS4": 0.1,
+      "VS1": 0.3
+    }
+  },
+  "dataset_sha256": "08ddf8ee3fb77a3ed5e8a6dd3f2b9d3bb53526772b067f2c2cc968b0e42dc4a8",
+  "artifact_hashes_sha256": {
+    "experiments/experimental_missingness/p09_overall_comparison.csv": "7d6def0a6ac84255149ca273d5703eeaf8dfa883d881b5ab012092c4ce1dcf02",
+    "experiments/experimental_missingness/p09_group_level_metrics.csv": "e87096185a491172a6dff97ece2e40df2750a0f5022d66d3a25fc2a1bdd29e50",
+    "experiments/experimental_missingness/p09_group_level_summary.csv": "34b81d4154f94affdc7a899a00d0af942cc48e737f0954bfdf83c702ceaf0765"
+  }
+}

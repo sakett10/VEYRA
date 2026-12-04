@@ -1,0 +1,29 @@
+{
+  "cycles_available": 2205,
+  "cycles_scanned": 2205,
+  "cycles_successfully_analysed": 2205,
+  "cycles_rejected_insufficient_evidence": 0,
+  "cycles_failed": 0,
+  "accounting_sum_matches": true,
+  "provenance_records_count": 30870,
+  "expected_provenance_records": 30870,
+  "deterministic_repeatability": true,
+  "nan_in_detector_probs": 0,
+  "nan_in_reliability": 0,
+  "nan_in_fused_means": 0,
+  "inf_in_fused_means": 0,
+  "clean_uci_far_overall": 0.00042,
+  "clean_uci_far_by_split": {
+    "train": 0.00038,
+    "val": 0.0,
+    "test": 0.00103
+  },
+  "joint_state_counts": {
+    "DEGRADING_EQUIP_HEALTHY_SENSORS": 2168,
+    "HEALTHY_EQUIP_HEALTHY_SENSORS": 27,
+    "DEGRADING_EQUIP_FAULTY_SENSOR": 8,
+    "MULTIPLE_SIMULTANEOUS_SENSOR_FAULTS": 2
+  },
+  "export_csv_bytes": 6386,
+  "export_json_bytes": 14719
+}

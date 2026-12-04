@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "url": "http://127.0.0.1:8501",
+  "ps5_upload_verified": false,
+  "screenshots_captured": [
+    "01_workspace_empty.png",
+    "03_dataset_scan_inventory.png",
+    "04_dataset_quality_report.png",
+    "05_analysis_overview.png",
+    "06_analysis_sensor_health.png",
+    "07_analysis_reconstruction_uncertainty.png",
+    "08_model_validation.png",
+    "09_demonstration_lab.png",
+    "10_documentation.png",
+    "11_responsive_1600x1000.png",
+    "12_responsive_1366x768.png",
+    "13_responsive_1024x768.png",
+    "14_responsive_768x1024.png",
+    "15_responsive_390x844.png"
+  ],
+  "viewport_checks": {
+    "1600x1000": {
+      "horizontal_overflow": false,
+      "screenshot": "11_responsive_1600x1000.png"
+    },
+    "1366x768": {
+      "horizontal_overflow": false,
+      "screenshot": "12_responsive_1366x768.png"
+    },
+    "1024x768": {
+      "horizontal_overflow": false,
+      "screenshot": "13_responsive_1024x768.png"
+    },
+    "768x1024": {
+      "horizontal_overflow": false,
+      "screenshot": "14_responsive_768x1024.png"
+    },
+    "390x844": {
+      "horizontal_overflow": false,
+      "screenshot": "15_responsive_390x844.png"
+    }
+  },
+  "console_errors": [],
+  "uncaught_exceptions": []
+}

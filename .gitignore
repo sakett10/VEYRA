@@ -60,3 +60,7 @@ dist/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Generated caches and experimental datasets
+.cache/
+data/experimental/

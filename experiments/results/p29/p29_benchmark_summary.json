@@ -1,0 +1,24 @@
+{
+  "fit_sec": 106.69,
+  "n_test_rows": 828,
+  "inference_sec": 1.175,
+  "latency_ms_per_cycle": 1.419,
+  "peak_inference_memory_mb": 7.61,
+  "test_fault_precision": 0.9366,
+  "test_fault_recall": 0.8834,
+  "test_fault_f1": 0.9092,
+  "test_healthy_far": 0.00356,
+  "external_paderborn_schema": {
+    "n_windows": 60,
+    "injected_fault_recall": 1.0,
+    "conformal_coverage": 1.0,
+    "cross_modal_mae": {
+      "MOTOR_CURR_1": 0.0705,
+      "MOTOR_CURR_2": 0.0784,
+      "VIBRATION_1": 0.0965,
+      "TORQUE": 0.2455,
+      "SPEED": 0.7808,
+      "TEMP_BEARING": 0.0488
+    }
+  }
+}

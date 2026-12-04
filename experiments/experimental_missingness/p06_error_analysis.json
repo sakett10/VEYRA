@@ -1,0 +1,58 @@
+{
+  "Baseline_98f": {
+    "test_by_severity": {
+      "none": {
+        "tn": 4859,
+        "fp": 13,
+        "fn": 0,
+        "tp": 0
+      },
+      "mild": {
+        "tn": 2036,
+        "fp": 10,
+        "fn": 116,
+        "tp": 106
+      },
+      "moderate": {
+        "tn": 2042,
+        "fp": 2,
+        "fn": 104,
+        "tp": 120
+      },
+      "severe": {
+        "tn": 1972,
+        "fp": 6,
+        "fn": 73,
+        "tp": 133
+      }
+    }
+  },
+  "Augmented_154f": {
+    "test_by_severity": {
+      "none": {
+        "tn": 4860,
+        "fp": 12,
+        "fn": 0,
+        "tp": 0
+      },
+      "mild": {
+        "tn": 2035,
+        "fp": 11,
+        "fn": 57,
+        "tp": 165
+      },
+      "moderate": {
+        "tn": 2042,
+        "fp": 2,
+        "fn": 41,
+        "tp": 183
+      },
+      "severe": {
+        "tn": 1969,
+        "fp": 9,
+        "fn": 10,
+        "tp": 196
+      }
+    }
+  }
+}

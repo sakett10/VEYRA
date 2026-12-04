@@ -1,0 +1,112 @@
+{
+  "runtime_sec": 136.13,
+  "n_forensic_records_5_cycles": 70,
+  "trust_lifecycle": [
+    {
+      "split": "val",
+      "n_episodes": 4,
+      "completion_rate": 1.0,
+      "mean_delay_cycles": 5.0,
+      "false_readmission_rate": 0.0
+    },
+    {
+      "split": "test",
+      "n_episodes": 4,
+      "completion_rate": 1.0,
+      "mean_delay_cycles": 5.5,
+      "false_readmission_rate": 0.0
+    }
+  ],
+  "adversarial_summary": [
+    {
+      "scenario": "sensor_missing_PS1",
+      "n": 348,
+      "fault_f1": 0.9886363636363636,
+      "recall": 1.0,
+      "healthy_far": 0.0017683465959328027,
+      "reject_rate": 0.0,
+      "fused_nans": 0
+    },
+    {
+      "scenario": "sensor_drift_TS2",
+      "n": 348,
+      "fault_f1": 0.7673649393605292,
+      "recall": 1.0,
+      "healthy_far": 0.04664014146772767,
+      "reject_rate": 0.0,
+      "fused_nans": 0
+    },
+    {
+      "scenario": "sensor_bias_PS2",
+      "n": 348,
+      "fault_f1": 0.992867332382311,
+      "recall": 1.0,
+      "healthy_far": 0.0011052166224580018,
+      "reject_rate": 0.0,
+      "fused_nans": 0
+    },
+    {
+      "scenario": "sensor_freeze_TS1",
+      "n": 348,
+      "fault_f1": 0.9914529914529915,
+      "recall": 1.0,
+      "healthy_far": 0.001326259946949602,
+      "reject_rate": 0.0,
+      "fused_nans": 0
+    },
+    {
+      "scenario": "sensor_noise_FS1",
+      "n": 348,
+      "fault_f1": 0.9872340425531915,
+      "recall": 1.0,
+      "healthy_far": 0.001989389920424403,
+      "reject_rate": 0.2442528735632184,
+      "fused_nans": 0
+    },
+    {
+      "scenario": "sensor_spikes_PS1",
+      "n": 348,
+      "fault_f1": 0.9914529914529915,
+      "recall": 1.0,
+      "healthy_far": 0.001326259946949602,
+      "reject_rate": 0.0,
+      "fused_nans": 0
+    },
+    {
+      "scenario": "sensor_clipping_PS1",
+      "n": 348,
+      "fault_f1": 0.855036855036855,
+      "recall": 1.0,
+      "healthy_far": 0.026083112290008842,
+      "reject_rate": 0.0,
+      "fused_nans": 0
+    },
+    {
+      "scenario": "combined_missing_drift_noise",
+      "n": 348,
+      "fault_f1": 0.8996122361051271,
+      "recall": 1.0,
+      "healthy_far": 0.060867293625914316,
+      "reject_rate": 0.06896551724137931,
+      "fused_nans": 0
+    },
+    {
+      "scenario": "correlated_all_pressure_lost",
+      "n": 348,
+      "fault_f1": 0.9786735411295993,
+      "recall": 1.0,
+      "healthy_far": 0.0326867816091954,
+      "reject_rate": 0.17816091954022986,
+      "fused_nans": 0
+    },
+    {
+      "scenario": "insufficient_evidence_8_missing",
+      "n": 348,
+      "fault_f1": 0.9903948772678762,
+      "recall": 1.0,
+      "healthy_far": 0.02586206896551724,
+      "reject_rate": 1.0,
+      "fused_nans": 0
+    }
+  ]
+}

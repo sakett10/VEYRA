@@ -1,0 +1,28 @@
+{
+  "total_runtime_sec": 180.34,
+  "p21_fit_sec": 74.01,
+  "ra_egcr_fit_sec": 92.92,
+  "peak_memory_mb": 0.63,
+  "overall_coverage": {
+    "P10_Homoscedastic": 0.919860236992861,
+    "P21_Heteroscedastic": 0.9081621335090432,
+    "P22_RA_EGCR": 0.929561186265157
+  },
+  "min_sensor_coverage": {
+    "P10_Homoscedastic": 0.75,
+    "P21_Heteroscedastic": 0.7142857142857143,
+    "P22_RA_EGCR": 0.8043478260869565
+  },
+  "min_group_coverage": {
+    "P10_Homoscedastic": 0.8110236220472441,
+    "P21_Heteroscedastic": 0.8346456692913385,
+    "P22_RA_EGCR": 0.8461538461538461
+  },
+  "group_9_coverage": {
+    "P10_Homoscedastic": 0.8110236220472441,
+    "P21_Heteroscedastic": 0.8346456692913385,
+    "P22_RA_EGCR": 0.9212598425196851
+  },
+  "sparse_cells_ra_egcr_default": 2,
+  "sparse_cells_healthy_expanded_cal": 0
+}

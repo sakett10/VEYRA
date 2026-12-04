@@ -1,0 +1,269 @@
+{
+  "status": "PASS",
+  "checks_run": 13,
+  "failing_checks_count": 0,
+  "console_errors": [],
+  "uncaught_exceptions": [],
+  "checks": [
+    {
+      "page": "Analysis results",
+      "viewport": {
+        "width": 1600,
+        "height": 1000
+      },
+      "screenshot": "analysis_1600x1000.png",
+      "mainWidth": 1599,
+      "headerBottom": 60,
+      "firstContentTop": 74,
+      "headerOverlap": false,
+      "docOverflow": false,
+      "docScrollWidth": 1600,
+      "kpiCardCount": 10,
+      "kpiIssues": [],
+      "stMetricIssues": [],
+      "buttonCount": 4,
+      "buttonIssues": [],
+      "plotlyIssues": []
+    },
+    {
+      "page": "Analysis results",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "screenshot": "analysis_1366x768.png",
+      "mainWidth": 1365,
+      "headerBottom": 60,
+      "firstContentTop": 74,
+      "headerOverlap": false,
+      "docOverflow": false,
+      "docScrollWidth": 1366,
+      "kpiCardCount": 10,
+      "kpiIssues": [],
+      "stMetricIssues": [],
+      "buttonCount": 4,
+      "buttonIssues": [],
+      "plotlyIssues": []
+    },
+    {
+      "page": "Analysis results",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "screenshot": "analysis_1024x768.png",
+      "mainWidth": 1023,
+      "headerBottom": 60,
+      "firstContentTop": 74,
+      "headerOverlap": false,
+      "docOverflow": false,
+      "docScrollWidth": 1024,
+      "kpiCardCount": 10,
+      "kpiIssues": [],
+      "stMetricIssues": [],
+      "buttonCount": 4,
+      "buttonIssues": [],
+      "plotlyIssues": []
+    },
+    {
+      "page": "Analysis results",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "screenshot": "analysis_768x1024.png",
+      "mainWidth": 767,
+      "headerBottom": 60,
+      "firstContentTop": 70,
+      "headerOverlap": false,
+      "docOverflow": false,
+      "docScrollWidth": 768,
+      "kpiCardCount": 10,
+      "kpiIssues": [],
+      "stMetricIssues": [],
+      "buttonCount": 4,
+      "buttonIssues": [],
+      "plotlyIssues": []
+    },
+    {
+      "page": "Analysis results",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "screenshot": "analysis_390x844.png",
+      "mainWidth": 390,
+      "headerBottom": 60,
+      "firstContentTop": 70,
+      "headerOverlap": false,
+      "docOverflow": false,
+      "docScrollWidth": 390,
+      "kpiCardCount": 10,
+      "kpiIssues": [],
+      "stMetricIssues": [],
+      "buttonCount": 4,
+      "buttonIssues": [],
+      "plotlyIssues": []
+    },
+    {
+      "page": "Workspace",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "screenshot": "workspace_1366x768.png",
+      "mainWidth": 1066,
+      "headerBottom": 60,
+      "firstContentTop": 74,
+      "headerOverlap": false,
+      "docOverflow": false,
+      "docScrollWidth": 1366,
+      "kpiCardCount": 0,
+      "kpiIssues": [],
+      "stMetricIssues": [],
+      "buttonCount": 5,
+      "buttonIssues": [],
+      "plotlyIssues": []
+    },
+    {
+      "page": "Workspace",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "screenshot": "workspace_768x1024.png",
+      "mainWidth": 468,
+      "headerBottom": 60,
+      "firstContentTop": 70,
+      "headerOverlap": false,
+      "docOverflow": false,
+      "docScrollWidth": 768,
+      "kpiCardCount": 0,
+      "kpiIssues": [],
+      "stMetricIssues": [],
+      "buttonCount": 5,
+      "buttonIssues": [],
+      "plotlyIssues": []
+    },
+    {
+      "page": "Workspace",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "screenshot": "workspace_390x844.png",
+      "mainWidth": 390,
+      "headerBottom": 60,
+      "firstContentTop": 70,
+      "headerOverlap": false,
+      "docOverflow": false,
+      "docScrollWidth": 390,
+      "kpiCardCount": 0,
+      "kpiIssues": [],
+      "stMetricIssues": [],
+      "buttonCount": 5,
+      "buttonIssues": [],
+      "plotlyIssues": []
+    },
+    {
+      "page": "Model validation",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "screenshot": "validation_1366x768.png",
+      "mainWidth": 1365,
+      "headerBottom": 60,
+      "firstContentTop": 74,
+      "headerOverlap": false,
+      "docOverflow": false,
+      "docScrollWidth": 1366,
+      "kpiCardCount": 23,
+      "kpiIssues": [],
+      "stMetricIssues": [],
+      "buttonCount": 0,
+      "buttonIssues": [],
+      "plotlyIssues": []
+    },
+    {
+      "page": "Model validation",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "screenshot": "validation_768x1024.png",
+      "mainWidth": 767,
+      "headerBottom": 60,
+      "firstContentTop": 70,
+      "headerOverlap": false,
+      "docOverflow": false,
+      "docScrollWidth": 768,
+      "kpiCardCount": 23,
+      "kpiIssues": [],
+      "stMetricIssues": [],
+      "buttonCount": 0,
+      "buttonIssues": [],
+      "plotlyIssues": []
+    },
+    {
+      "page": "Model validation",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "screenshot": "validation_390x844.png",
+      "mainWidth": 390,
+      "headerBottom": 60,
+      "firstContentTop": 70,
+      "headerOverlap": false,
+      "docOverflow": false,
+      "docScrollWidth": 390,
+      "kpiCardCount": 23,
+      "kpiIssues": [],
+      "stMetricIssues": [],
+      "buttonCount": 0,
+      "buttonIssues": [],
+      "plotlyIssues": []
+    },
+    {
+      "page": "Demonstration lab",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "screenshot": "demo_1366x768.png",
+      "mainWidth": 1066,
+      "headerBottom": 60,
+      "firstContentTop": 74,
+      "headerOverlap": false,
+      "docOverflow": false,
+      "docScrollWidth": 1366,
+      "kpiCardCount": 23,
+      "kpiIssues": [],
+      "stMetricIssues": [],
+      "buttonCount": 2,
+      "buttonIssues": [],
+      "plotlyIssues": []
+    },
+    {
+      "page": "Demonstration lab",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "screenshot": "demo_768x1024.png",
+      "mainWidth": 468,
+      "headerBottom": 60,
+      "firstContentTop": 70,
+      "headerOverlap": false,
+      "docOverflow": false,
+      "docScrollWidth": 768,
+      "kpiCardCount": 0,
+      "kpiIssues": [],
+      "stMetricIssues": [],
+      "buttonCount": 2,
+      "buttonIssues": [],
+      "plotlyIssues": []
+    }
+  ]
+}

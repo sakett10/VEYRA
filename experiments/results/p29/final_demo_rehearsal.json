@@ -1,0 +1,144 @@
+{
+  "episode_id": "test_ep_05_TS2_genuine",
+  "target_sensor": "TS2",
+  "fault_label_disclosure": "All sensor faults in this demonstration are software-simulated on held-out UCI cycles.",
+  "fault_step_explanation": {
+    "sensor_identity": "TS2",
+    "physical_modality": "temperature",
+    "unit": "degC",
+    "original_observed_value": 71.87755981433921,
+    "detected_status": "INFERRED",
+    "fault_hypothesis": "Sensor malfunction / divergence (p_fault=0.992)",
+    "reliability_estimate": 0.3962854203559491,
+    "supporting_evidence": [
+      "13 healthy sensors (flow, power, pressure, temperature, vibration)"
+    ],
+    "conflicting_evidence": [
+      "Faulty/unavailable channels: []"
+    ],
+    "reconstruction_available": true,
+    "reconstructed_value": 60.63902980488945,
+    "uncertainty_lower": 60.123105553182505,
+    "uncertainty_upper": 61.15495405659639,
+    "uncertainty_width": 1.0318485034138836,
+    "decision_state": "SENSOR_UNRELIABLE",
+    "recovery_state": "QUARANTINED",
+    "justification": "TS2 (temperature) diverged from cross-modal expectations (p_fault=0.992). Reconstruction (60.639 degC, 90% interval [60.123, 61.155]) was ACCEPTED using 13 supporting sensors across ['flow', 'power', 'pressure', 'temperature', 'vibration'].",
+    "reconstruction_method": "RA_EGCR_MultiPathway",
+    "abstention_reason": null,
+    "model_version": "VEYRA-RA-EGCR-P29",
+    "calibration_version": "val-dedup-detector-v1"
+  },
+  "steps": [
+    {
+      "step": 1,
+      "simulated_fault_active": 0,
+      "observed_mean": 60.52793333333333,
+      "detected_fault": 0,
+      "reliability": 0.9993,
+      "reconstructed_mean": 60.5279,
+      "conformal_half_width": 0.3807,
+      "gate_decision": "OBSERVED",
+      "recovery_state": "HEALTHY"
+    },
+    {
+      "step": 2,
+      "simulated_fault_active": 0,
+      "observed_mean": 60.320816666666666,
+      "detected_fault": 0,
+      "reliability": 0.9796,
+      "reconstructed_mean": 60.3208,
+      "conformal_half_width": 0.7615,
+      "gate_decision": "OBSERVED",
+      "recovery_state": "HEALTHY"
+    },
+    {
+      "step": 3,
+      "simulated_fault_active": 0,
+      "observed_mean": 60.4977,
+      "detected_fault": 0,
+      "reliability": 0.9996,
+      "reconstructed_mean": 60.4977,
+      "conformal_half_width": 0.4399,
+      "gate_decision": "OBSERVED",
+      "recovery_state": "HEALTHY"
+    },
+    {
+      "step": 4,
+      "simulated_fault_active": 1,
+      "observed_mean": 71.87755981433921,
+      "detected_fault": 1,
+      "reliability": 0.3963,
+      "reconstructed_mean": 60.639,
+      "conformal_half_width": 0.5159,
+      "gate_decision": "ACCEPT",
+      "recovery_state": "QUARANTINED"
+    },
+    {
+      "step": 5,
+      "simulated_fault_active": 1,
+      "observed_mean": 71.73770981433918,
+      "detected_fault": 1,
+      "reliability": 0.3193,
+      "reconstructed_mean": 60.3015,
+      "conformal_half_width": 0.8988,
+      "gate_decision": "ACCEPT",
+      "recovery_state": "QUARANTINED"
+    },
+    {
+      "step": 6,
+      "simulated_fault_active": 1,
+      "observed_mean": 48.71455685232748,
+      "detected_fault": 0,
+      "reliability": 0.8557,
+      "reconstructed_mean": 48.7146,
+      "conformal_half_width": 1.1152,
+      "gate_decision": "OBSERVED",
+      "recovery_state": "QUARANTINED"
+    },
+    {
+      "step": 7,
+      "simulated_fault_active": 1,
+      "observed_mean": 49.12697351899416,
+      "detected_fault": 0,
+      "reliability": 0.6051,
+      "reconstructed_mean": 49.127,
+      "conformal_half_width": 0.6466,
+      "gate_decision": "OBSERVED",
+      "recovery_state": "QUARANTINED"
+    },
+    {
+      "step": 8,
+      "simulated_fault_active": 1,
+      "observed_mean": 71.93095981433918,
+      "detected_fault": 1,
+      "reliability": 0.4044,
+      "reconstructed_mean": 60.724,
+      "conformal_half_width": 0.4757,
+      "gate_decision": "ACCEPT",
+      "recovery_state": "QUARANTINED"
+    },
+    {
+      "step": 9,
+      "simulated_fault_active": 1,
+      "observed_mean": 48.77647351899416,
+      "detected_fault": 1,
+      "reliability": 0.3399,
+      "reconstructed_mean": 60.0166,
+      "conformal_half_width": 0.7963,
+      "gate_decision": "ACCEPT",
+      "recovery_state": "QUARANTINED"
+    },
+    {
+      "step": 10,
+      "simulated_fault_active": 0,
+      "observed_mean": 60.51670000000001,
+      "detected_fault": 0,
+      "reliability": 0.9998,
+      "reconstructed_mean": 60.5167,
+      "conformal_half_width": 0.3342,
+      "gate_decision": "OBSERVED",
+      "recovery_state": "QUARANTINED"
+    }
+  ]
+}

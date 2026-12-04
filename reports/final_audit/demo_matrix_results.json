@@ -1,0 +1,573 @@
+{
+  "n_scenarios": 12,
+  "n_pass": 12,
+  "n_fail": 0,
+  "scenarios": [
+    {
+      "scenario_id": 1,
+      "scenario_name": "Healthy sensor (baseline control)",
+      "channel": "PS1",
+      "parent_cycle_index": 384,
+      "original_value": 172.83617,
+      "injected_value": 172.83617,
+      "original_std": 21.16103,
+      "injected_std": 21.16103,
+      "perturbation_type": "healthy",
+      "magnitude": "none (0.0 sigma)",
+      "perturbation_applied": false,
+      "detector_score": 0.0,
+      "decision_threshold": 0.2,
+      "detection_outcome": "NOT_FLAGGED",
+      "evidence_state": "PRESENT_AND_HEALTHY",
+      "gate_decision": "OBSERVED",
+      "reconstruction_triggered": false,
+      "reconstructed_estimate": null,
+      "abs_error_vs_ground_truth": null,
+      "norm_error_vs_ground_truth": null,
+      "uncertainty_interval_90": null,
+      "ground_truth_covered": null,
+      "abstained": false,
+      "verdict": "PASS"
+    },
+    {
+      "scenario_id": 2,
+      "scenario_name": "Missing sensor (100% NaN dropout)",
+      "channel": "PS1",
+      "parent_cycle_index": 384,
+      "original_value": 172.83617,
+      "injected_value": null,
+      "original_std": 21.16103,
+      "injected_std": null,
+      "perturbation_type": "missing",
+      "magnitude": "100% missing (all samples NaN)",
+      "perturbation_applied": true,
+      "detector_score": 0.9999,
+      "decision_threshold": 0.2,
+      "detection_outcome": "FAULT_DETECTED",
+      "evidence_state": "PRESENT_AND_DEGRADED",
+      "gate_decision": "DEGRADED",
+      "reconstruction_triggered": true,
+      "reconstructed_estimate": 172.90174,
+      "abs_error_vs_ground_truth": 0.06557,
+      "norm_error_vs_ground_truth": 0.0039,
+      "uncertainty_interval_90": [
+        170.79463,
+        175.00885
+      ],
+      "ground_truth_covered": true,
+      "abstained": false,
+      "verdict": "PASS"
+    },
+    {
+      "scenario_id": 3,
+      "scenario_name": "Positive bias (+2.5 sigma)",
+      "channel": "PS1",
+      "parent_cycle_index": 384,
+      "original_value": 172.83617,
+      "injected_value": 214.88819,
+      "original_std": 21.16103,
+      "injected_std": 21.16103,
+      "perturbation_type": "positive_bias",
+      "magnitude": "+2.50 sigma (+42.0520)",
+      "perturbation_applied": true,
+      "detector_score": 0.995,
+      "decision_threshold": 0.2,
+      "detection_outcome": "FAULT_DETECTED",
+      "evidence_state": "PRESENT_AND_DEGRADED",
+      "gate_decision": "DEGRADED",
+      "reconstruction_triggered": true,
+      "reconstructed_estimate": 172.84263,
+      "abs_error_vs_ground_truth": 0.00646,
+      "norm_error_vs_ground_truth": 0.00038,
+      "uncertainty_interval_90": [
+        170.73552,
+        174.94974
+      ],
+      "ground_truth_covered": true,
+      "abstained": false,
+      "verdict": "PASS"
+    },
+    {
+      "scenario_id": 4,
+      "scenario_name": "Negative bias (-2.5 sigma)",
+      "channel": "PS1",
+      "parent_cycle_index": 384,
+      "original_value": 172.83617,
+      "injected_value": 130.78415,
+      "original_std": 21.16103,
+      "injected_std": 21.16103,
+      "perturbation_type": "negative_bias",
+      "magnitude": "-2.50 sigma (-42.0520)",
+      "perturbation_applied": true,
+      "detector_score": 0.9864,
+      "decision_threshold": 0.2,
+      "detection_outcome": "FAULT_DETECTED",
+      "evidence_state": "PRESENT_AND_DEGRADED",
+      "gate_decision": "DEGRADED",
+      "reconstruction_triggered": true,
+      "reconstructed_estimate": 172.90174,
+      "abs_error_vs_ground_truth": 0.06557,
+      "norm_error_vs_ground_truth": 0.0039,
+      "uncertainty_interval_90": [
+        170.79463,
+        175.00885
+      ],
+      "ground_truth_covered": true,
+      "abstained": false,
+      "verdict": "PASS"
+    },
+    {
+      "scenario_id": 5,
+      "scenario_name": "Drift (+2.5 sigma linear ramp)",
+      "channel": "PS1",
+      "parent_cycle_index": 384,
+      "original_value": 172.83617,
+      "injected_value": 193.86218,
+      "original_std": 21.16103,
+      "injected_std": 22.59517,
+      "perturbation_type": "drift",
+      "magnitude": "linear ramp 0 -> +2.50 sigma (+42.0520)",
+      "perturbation_applied": true,
+      "detector_score": 0.9846,
+      "decision_threshold": 0.2,
+      "detection_outcome": "FAULT_DETECTED",
+      "evidence_state": "PRESENT_AND_DEGRADED",
+      "gate_decision": "DEGRADED",
+      "reconstruction_triggered": true,
+      "reconstructed_estimate": 172.90174,
+      "abs_error_vs_ground_truth": 0.06557,
+      "norm_error_vs_ground_truth": 0.0039,
+      "uncertainty_interval_90": [
+        170.79463,
+        175.00885
+      ],
+      "ground_truth_covered": true,
+      "abstained": false,
+      "verdict": "PASS"
+    },
+    {
+      "scenario_id": 6,
+      "scenario_name": "Freeze (100% constant zero variance)",
+      "channel": "PS1",
+      "parent_cycle_index": 384,
+      "original_value": 172.83617,
+      "injected_value": 145.48,
+      "original_std": 21.16103,
+      "injected_std": 0.0,
+      "perturbation_type": "freeze",
+      "magnitude": "100% frozen at constant 145.4800",
+      "perturbation_applied": true,
+      "detector_score": 0.9633,
+      "decision_threshold": 0.2,
+      "detection_outcome": "FAULT_DETECTED",
+      "evidence_state": "PRESENT_AND_DEGRADED",
+      "gate_decision": "DEGRADED",
+      "reconstruction_triggered": true,
+      "reconstructed_estimate": 172.84263,
+      "abs_error_vs_ground_truth": 0.00646,
+      "norm_error_vs_ground_truth": 0.00038,
+      "uncertainty_interval_90": [
+        170.73552,
+        174.94974
+      ],
+      "ground_truth_covered": true,
+      "abstained": false,
+      "verdict": "PASS"
+    },
+    {
+      "scenario_id": 7,
+      "scenario_name": "Clipping (hard compressed \u00b12% std)",
+      "channel": "PS1",
+      "parent_cycle_index": 384,
+      "original_value": 172.83617,
+      "injected_value": 188.40685,
+      "original_std": 21.16103,
+      "injected_std": 0.30593,
+      "perturbation_type": "clipping",
+      "magnitude": "hard-clipped to [188.0568, 188.9032] (\u00b12% cycle std)",
+      "perturbation_applied": true,
+      "detector_score": 0.9324,
+      "decision_threshold": 0.2,
+      "detection_outcome": "FAULT_DETECTED",
+      "evidence_state": "PRESENT_AND_DEGRADED",
+      "gate_decision": "DEGRADED",
+      "reconstruction_triggered": true,
+      "reconstructed_estimate": 172.84263,
+      "abs_error_vs_ground_truth": 0.00646,
+      "norm_error_vs_ground_truth": 0.00038,
+      "uncertainty_interval_90": [
+        170.73552,
+        174.94974
+      ],
+      "ground_truth_covered": true,
+      "abstained": false,
+      "verdict": "PASS"
+    },
+    {
+      "scenario_id": 8,
+      "scenario_name": "Increased noise (+2.5 sigma Gaussian)",
+      "channel": "PS1",
+      "parent_cycle_index": 384,
+      "original_value": 172.83617,
+      "injected_value": 172.63836,
+      "original_std": 21.16103,
+      "injected_std": 47.21437,
+      "perturbation_type": "noise",
+      "magnitude": "additive Gaussian noise std=2.50 sigma (42.0520)",
+      "perturbation_applied": true,
+      "detector_score": 0.9985,
+      "decision_threshold": 0.2,
+      "detection_outcome": "FAULT_DETECTED",
+      "evidence_state": "PRESENT_AND_DEGRADED",
+      "gate_decision": "DEGRADED",
+      "reconstruction_triggered": true,
+      "reconstructed_estimate": 172.90174,
+      "abs_error_vs_ground_truth": 0.06557,
+      "norm_error_vs_ground_truth": 0.0039,
+      "uncertainty_interval_90": [
+        170.79463,
+        175.00885
+      ],
+      "ground_truth_covered": true,
+      "abstained": false,
+      "verdict": "PASS"
+    },
+    {
+      "scenario_id": 9,
+      "scenario_name": "Intermittent failure (50% dropout bursts)",
+      "channel": "PS1",
+      "parent_cycle_index": 384,
+      "original_value": 172.83617,
+      "injected_value": 173.86042,
+      "original_std": 21.16103,
+      "injected_std": 20.55232,
+      "perturbation_type": "intermittent",
+      "magnitude": "intermittent 50% alternating dropout bursts (5 bursts)",
+      "perturbation_applied": true,
+      "detector_score": 0.9776,
+      "decision_threshold": 0.2,
+      "detection_outcome": "FAULT_DETECTED",
+      "evidence_state": "PRESENT_AND_DEGRADED",
+      "gate_decision": "DEGRADED",
+      "reconstruction_triggered": true,
+      "reconstructed_estimate": 172.90174,
+      "abs_error_vs_ground_truth": 0.06557,
+      "norm_error_vs_ground_truth": 0.0039,
+      "uncertainty_interval_90": [
+        170.79463,
+        175.00885
+      ],
+      "ground_truth_covered": true,
+      "abstained": false,
+      "verdict": "PASS"
+    },
+    {
+      "scenario_id": 10,
+      "scenario_name": "Multiple simultaneous sensor failures (PS1 missing, TS2 +bias, FS1 noise)",
+      "channel": "PS1, TS2, FS1",
+      "parent_cycle_index": 384,
+      "perturbation_applied": true,
+      "detection_outcome": "ALL_3_DETECTED",
+      "false_positives_on_healthy_peers": [],
+      "per_channel_details": {
+        "PS1": {
+          "perturbation": "missing",
+          "original_mean": 172.83617,
+          "injected_mean": null,
+          "score": 0.9999,
+          "threshold": 0.2,
+          "detected": true,
+          "evidence_state": "PRESENT_AND_DEGRADED",
+          "gate": "DEGRADED",
+          "reconstructed_estimate": 172.32545,
+          "interval_90": [
+            170.21834,
+            174.43255
+          ]
+        },
+        "TS2": {
+          "perturbation": "positive_bias",
+          "original_mean": 60.29363,
+          "injected_mean": 79.42621,
+          "score": 0.9557,
+          "threshold": 0.4,
+          "detected": true,
+          "evidence_state": "PRESENT_AND_QUARANTINED",
+          "gate": "ACCEPT",
+          "reconstructed_estimate": 60.68996,
+          "interval_90": [
+            60.06606,
+            61.31387
+          ]
+        },
+        "FS1": {
+          "perturbation": "noise",
+          "original_mean": 3.36316,
+          "injected_mean": 3.8734,
+          "score": 0.9986,
+          "threshold": 0.2,
+          "detected": true,
+          "evidence_state": "PRESENT_AND_QUARANTINED",
+          "gate": "ACCEPT",
+          "reconstructed_estimate": 3.35782,
+          "interval_90": [
+            2.66174,
+            4.0539
+          ]
+        }
+      },
+      "verdict": "PASS"
+    },
+    {
+      "scenario_id": 11,
+      "scenario_name": "Insufficient sensor coverage (3/14 sensors, 1/5 modalities)",
+      "channel": "PS1, PS2, PS3 (11 missing)",
+      "parent_cycle_index": 384,
+      "perturbation_applied": true,
+      "eligibility_status": "INSUFFICIENT_COVERAGE",
+      "system_reconstruction_eligible": false,
+      "confirmed_faults_reported": 0,
+      "evidence_states_uploaded": {
+        "PS1": "INSUFFICIENT_EVIDENCE",
+        "PS2": "INSUFFICIENT_EVIDENCE",
+        "PS3": "INSUFFICIENT_EVIDENCE"
+      },
+      "missing_channels_count": 11,
+      "abstained": true,
+      "verdict": "PASS"
+    },
+    {
+      "scenario_id": 12,
+      "scenario_name": "Sensor recovery & readmission (2 genuine + 2 false-intermittent held-out episodes)",
+      "channel": "TS2, PS5, FS1, TS3",
+      "episodes": [
+        {
+          "episode_id": "test_ep_05_TS2_genuine",
+          "target_sensor": "TS2",
+          "recovery_mode": "genuine",
+          "entered_quarantined": true,
+          "entered_recovering": true,
+          "final_state": "HEALTHY",
+          "state_sequence": [
+            "HEALTHY",
+            "HEALTHY",
+            "HEALTHY",
+            "QUARANTINED",
+            "QUARANTINED",
+            "QUARANTINED",
+            "QUARANTINED",
+            "QUARANTINED",
+            "QUARANTINED",
+            "QUARANTINED",
+            "RECOVERING",
+            "RECOVERING",
+            "HEALTHY",
+            "HEALTHY",
+            "HEALTHY",
+            "HEALTHY"
+          ],
+          "episode_pass": true
+        },
+        {
+          "episode_id": "test_ep_09_PS5_false_intermittent",
+          "target_sensor": "PS5",
+          "recovery_mode": "false_intermittent",
+          "entered_quarantined": true,
+          "entered_recovering": true,
+          "final_state": "QUARANTINED",
+          "state_sequence": [
+            "HEALTHY",
+            "HEALTHY",
+            "HEALTHY",
+            "QUARANTINED",
+            "QUARANTINED",
+            "QUARANTINED",
+            "QUARANTINED",
+            "QUARANTINED",
+            "QUARANTINED",
+            "RECOVERING",
+            "RECOVERING",
+            "QUARANTINED",
+            "QUARANTINED",
+            "QUARANTINED",
+            "QUARANTINED",
+            "QUARANTINED"
+          ],
+          "episode_pass": true
+        },
+        {
+          "episode_id": "test_ep_14_FS1_genuine",
+          "target_sensor": "FS1",
+          "recovery_mode": "genuine",
+          "entered_quarantined": true,
+          "entered_recovering": true,
+          "final_state": "HEALTHY",
+          "state_sequence": [
+            "HEALTHY",
+            "HEALTHY",
+            "HEALTHY",
+            "QUARANTINED",
+            "QUARANTINED",
+            "QUARANTINED",
+            "QUARANTINED",
+            "QUARANTINED",
+            "QUARANTINED",
+            "QUARANTINED",
+            "QUARANTINED",
+            "RECOVERING",
+            "RECOVERING",
+            "HEALTHY",
+            "HEALTHY",
+            "HEALTHY"
+          ],
+          "episode_pass": true
+        },
+        {
+          "episode_id": "test_ep_21_TS3_false_intermittent",
+          "target_sensor": "TS3",
+          "recovery_mode": "false_intermittent",
+          "entered_quarantined": true,
+          "entered_recovering": true,
+          "final_state": "QUARANTINED",
+          "state_sequence": [
+            "HEALTHY",
+            "HEALTHY",
+            "HEALTHY",
+            "QUARANTINED",
+            "QUARANTINED",
+            "QUARANTINED",
+            "QUARANTINED",
+            "QUARANTINED",
+            "QUARANTINED",
+            "RECOVERING",
+            "RECOVERING",
+            "QUARANTINED",
+            "QUARANTINED",
+            "QUARANTINED",
+            "QUARANTINED",
+            "QUARANTINED"
+          ],
+          "episode_pass": true
+        }
+      ],
+      "verdict": "PASS"
+    }
+  ],
+  "waveform_sweep_14ch_sev_2_5": {
+    "missing": {
+      "detected_count": 14,
+      "total": 14,
+      "missed": []
+    },
+    "positive_bias": {
+      "detected_count": 11,
+      "total": 14,
+      "missed": [
+        {
+          "sensor": "PS5",
+          "score": 0.007,
+          "threshold": 0.15,
+          "gate": "OBSERVED",
+          "ps4_native_zero": false
+        },
+        {
+          "sensor": "PS6",
+          "score": 0.002,
+          "threshold": 0.5,
+          "gate": "OBSERVED",
+          "ps4_native_zero": false
+        },
+        {
+          "sensor": "VS1",
+          "score": 0.403,
+          "threshold": 0.5,
+          "gate": "OBSERVED",
+          "ps4_native_zero": false
+        }
+      ]
+    },
+    "negative_bias": {
+      "detected_count": 10,
+      "total": 14,
+      "missed": [
+        {
+          "sensor": "TS1",
+          "score": 0.065,
+          "threshold": 0.15,
+          "gate": "OBSERVED",
+          "ps4_native_zero": false
+        },
+        {
+          "sensor": "TS2",
+          "score": 0.315,
+          "threshold": 0.4,
+          "gate": "OBSERVED",
+          "ps4_native_zero": false
+        },
+        {
+          "sensor": "TS3",
+          "score": 0.024,
+          "threshold": 0.1,
+          "gate": "OBSERVED",
+          "ps4_native_zero": false
+        },
+        {
+          "sensor": "TS4",
+          "score": 0.123,
+          "threshold": 0.15,
+          "gate": "OBSERVED",
+          "ps4_native_zero": false
+        }
+      ]
+    },
+    "drift": {
+      "detected_count": 13,
+      "total": 14,
+      "missed": [
+        {
+          "sensor": "VS1",
+          "score": 0.181,
+          "threshold": 0.5,
+          "gate": "OBSERVED",
+          "ps4_native_zero": false
+        }
+      ]
+    },
+    "freeze": {
+      "detected_count": 13,
+      "total": 14,
+      "missed": [
+        {
+          "sensor": "PS4",
+          "score": 0.0,
+          "threshold": 0.55,
+          "gate": "OBSERVED",
+          "ps4_native_zero": true
+        }
+      ]
+    },
+    "clipping": {
+      "detected_count": 13,
+      "total": 14,
+      "missed": [
+        {
+          "sensor": "PS4",
+          "score": 0.0,
+          "threshold": 0.55,
+          "gate": "OBSERVED",
+          "ps4_native_zero": true
+        }
+      ]
+    },
+    "noise": {
+      "detected_count": 14,
+      "total": 14,
+      "missed": []
+    },
+    "intermittent": {
+      "detected_count": 14,
+      "total": 14,
+      "missed": []
+    }
+  }
+}

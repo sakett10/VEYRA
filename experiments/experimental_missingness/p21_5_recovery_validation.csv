@@ -1,0 +1,7 @@
+split,validator,n_episodes,recovery_completion_rate,mean_recovery_delay_cycles,false_readmission_rate
+val,Static_2sigma,4,1.0,2.0,1.0
+val,HomoscedasticConformal,4,1.0,3.0,0.0
+val,HeteroscedasticConformal_r0.45,4,1.0,3.0,0.0
+test,Static_2sigma,4,1.0,2.5,1.0
+test,HomoscedasticConformal,4,1.0,3.5,0.0
+test,HeteroscedasticConformal_r0.45,4,1.0,3.5,0.0

@@ -1,0 +1,17 @@
+{
+  "created_at_utc": "2026-12-01T09:40:09.882060+00:00",
+  "phase": "P08",
+  "seed": 20261201,
+  "bootstrap_seed": 20261208,
+  "bootstrap_iterations": 2000,
+  "threshold": 0.5,
+  "dataset_path": "data/experimental/benign_missingness_benchmark_154f.csv",
+  "dataset_sha256": "08ddf8ee3fb77a3ed5e8a6dd3f2b9d3bb53526772b067f2c2cc968b0e42dc4a8",
+  "artifact_hashes_sha256": {
+    "experiments/experimental_missingness/p08_overall_comparison.csv": "90eb8e2822007cd4ff4ed90b3c25c7cfd8f06fba0806015c89fd351aba80f2ea",
+    "experiments/experimental_missingness/p08_scenario_comparison.csv": "79447d77a52948dff8312776c38dd37ebfbd0e3eb632f052f40b9e39f523485b",
+    "experiments/experimental_missingness/p08_group_level_metrics.csv": "bc001dd1f6054dcff7230d430ae8c3fc982dd1c3dad3713758cb9f86a8c2f289",
+    "experiments/experimental_missingness/p08_group_level_summary.csv": "2ab6090de381a3515063257ad27c131f32e5883dd3300bca3b203806dffa5335",
+    "experiments/experimental_missingness/p08_false_positive_analysis.json": "10e2be59a01f86a21e455e28f9874476f64e3bf290aa3f74bd7b25ace3fb2f4d"
+  }
+}

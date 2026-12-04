@@ -1,0 +1,18 @@
+{
+  "seed": 20261201,
+  "train_time_sec": 12.55,
+  "test_corrupted_inference_sec": 0.085,
+  "n_test_corrupted": 480,
+  "latency_ms_per_cycle": 0.177,
+  "test_ml_macro_f1": 0.8372133382316305,
+  "test_ml_fault_f1": 0.6890595009596929,
+  "test_hgb_oracle_mae": 0.6297536537017681,
+  "test_median_oracle_mae": 8.290980941426273,
+  "test_conformal_coverage": 0.9156441717791411,
+  "test_selective_mae": 0.6426096714001666,
+  "test_unselective_mae": 0.6186048150039849,
+  "test_recovery_false_readmission_rate": 0.0,
+  "test_recovery_mean_delay_cycles": 2.5,
+  "test_diagnosis_naive_macro_f1": 0.5789840480294621,
+  "test_diagnosis_fused_macro_f1": 0.5822298370631661
+}

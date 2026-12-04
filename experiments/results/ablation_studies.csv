@@ -1,0 +1,5 @@
+ablation,variant,metric,value
+reconstruction_neighbor_masking,with_masking_p0.15,pipeline_mask_mae,0.6513321851113992
+reconstruction_neighbor_masking,no_masking_p0.00,pipeline_mask_mae,1.0406828005741746
+uncertainty_abstention_in_fusion,with_conformal_abstention,diagnosis_mean_macro_f1,0.5822298370631661
+uncertainty_abstention_in_fusion,no_abstention,diagnosis_mean_macro_f1,0.5822298370631661

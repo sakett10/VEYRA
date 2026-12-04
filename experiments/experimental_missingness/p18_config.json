@@ -1,0 +1,9 @@
+{
+  "created_at_utc": "2026-12-01T10:50:41.910982+00:00",
+  "phase": "P18",
+  "seed": 20261201,
+  "overall_sensor_fault_f1": 0.8649405178446467,
+  "overall_diag_mean_macro_f1": 0.7811283617772059,
+  "profiling_sha256": "cfddc48089031b8bf93feb92e7fb8108bf171a20a75bd88e6dfa21b7cbff091a",
+  "group_robustness_sha256": "6a6227ab5ee2db7fd6030fd6fe6edad19a153f6aa4897dec24995d70306a2baa"
+}

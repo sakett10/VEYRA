@@ -1,0 +1,13 @@
+{
+  "warm_system_load_sec": 1.024,
+  "full_14ch_uci_ingestion_and_profiling_sec": 20.085,
+  "full_2205_inference_no_provenance_sec": 2.12,
+  "full_2205_inference_with_provenance_sec": 7.522,
+  "per_cycle_latency_no_prov_ms": 0.961,
+  "per_cycle_latency_with_prov_ms": 3.411,
+  "throughput_cycles_per_sec_no_prov": 1040.31,
+  "explanation_and_export_1cycle_sec": 0.0094,
+  "peak_traced_inference_no_prov_mb": 16.56,
+  "peak_traced_inference_with_prov_mb": 29.4,
+  "process_working_set_mb": null
+}

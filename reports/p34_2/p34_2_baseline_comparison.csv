@@ -1,0 +1,9 @@
+population_id,metric,primary_model,baseline_name,baseline,difference,n_cells,n_parent_cycles,ci_95_parent_cycle,assessment
+detected_tp_conditional,"Normalized MAE (Detected TP, detector-masked)",0.0246,CrossSensorRidge,0.082,-0.0574,576,238,"[-0.0718, -0.0434]",RA-EGCR significantly lower error
+detected_tp_conditional,"Normalized MAE (Detected TP, detector-masked)",0.0246,MedianImputer,0.6238,-0.5991,576,238,"[-0.6629, -0.5355]",RA-EGCR significantly lower error
+oracle_masked_faults,"Normalized MAE (Oracle-masked, all true faults)",0.0287,CrossSensorRidge,0.0824,-0.0537,652,251,"[-0.0683, -0.0408]",RA-EGCR significantly lower error
+oracle_masked_faults,"Normalized MAE (Oracle-masked, all true faults)",0.0287,MedianImputer,0.64,-0.6113,652,251,"[-0.6759, -0.5513]",RA-EGCR significantly lower error
+selective_gated_tp,"Normalized MAE (Selective gated TP, non-rejected)",0.0229,CrossSensorRidge,0.0807,-0.0578,556,235,"[-0.0738, -0.0442]",RA-EGCR significantly lower error
+selective_gated_tp,"Normalized MAE (Selective gated TP, non-rejected)",0.0229,MedianImputer,0.6279,-0.605,556,235,"[-0.6723, -0.5407]",RA-EGCR significantly lower error
+end_to_end_symmetric_detector_triggered,Normalized MAE (End-to-end symmetric detector-triggered),0.0585,CrossSensorRidge,0.1092,-0.0507,652,251,"[-0.0639, -0.0385]",RA-EGCR significantly lower error
+end_to_end_symmetric_detector_triggered,Normalized MAE (End-to-end symmetric detector-triggered),0.0585,MedianImputer,0.5878,-0.5293,652,251,"[-0.5885, -0.4740]",RA-EGCR significantly lower error

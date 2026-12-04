@@ -1,0 +1,56 @@
+{
+  "evaluation_scope": "observed_unlabelled_uci_dataset",
+  "ground_truth_sensor_fault_labels": "unavailable_in_native_uci_447",
+  "in_sample_warning": "1,857 of 2,205 cycles (84.22%: 1,500 train + 357 val) were used during model fitting and threshold calibration; only the 348 test-split cycles (4,872 channel observations) are strictly out-of-sample. Because UCI 447 lacks native sensor-fault labels, these rates are observed detector alert rates, not verified false-alarm rates.",
+  "cycles_available": 2205,
+  "cycles_scanned": 2205,
+  "cycles_successfully_analysed": 2205,
+  "cycles_rejected_insufficient_evidence": 0,
+  "cycles_failed": 0,
+  "accounting_sum_matches": true,
+  "provenance_records_count": 30870,
+  "expected_provenance_records": 30870,
+  "deterministic_repeatability": true,
+  "nan_in_detector_scores": 0,
+  "nan_in_reliability": 0,
+  "nan_in_fused_means": 0,
+  "inf_in_fused_means": 0,
+  "observed_uci_alert_rate_heldout_test": 0.00103,
+  "observed_uci_alerts_heldout_test": 5,
+  "observed_uci_observations_heldout_test": 4872,
+  "observed_uci_alert_rate_all_2205_mixed_insample": 0.00042,
+  "observed_uci_alerts_all_2205_in_memory": 13,
+  "observed_uci_alerts_all_2205_csv_roundtrip": 15,
+  "csv_roundtrip_boundary_note": "In-memory float64 ingestion yields 13/30,870 alerts vs 15/30,870 on CSV-roundtripped cycle_features_14ch.csv (4.55e-13 max float64 formatting diff flipping 2 train-split threshold-boundary observations; held-out test split is 5/4,872 in both).",
+  "observed_uci_alerts_by_split": {
+    "train": {
+      "cycles": 1500,
+      "channel_observations": 21000,
+      "alerts": 8,
+      "alert_rate": 0.00038,
+      "is_out_of_sample": false
+    },
+    "val": {
+      "cycles": 357,
+      "channel_observations": 4998,
+      "alerts": 0,
+      "alert_rate": 0.0,
+      "is_out_of_sample": false
+    },
+    "test": {
+      "cycles": 348,
+      "channel_observations": 4872,
+      "alerts": 5,
+      "alert_rate": 0.00103,
+      "is_out_of_sample": true
+    }
+  },
+  "joint_state_counts": {
+    "DEGRADING_EQUIP_HEALTHY_SENSORS": 2168,
+    "HEALTHY_EQUIP_HEALTHY_SENSORS": 27,
+    "DEGRADING_EQUIP_FAULTY_SENSOR": 8,
+    "MULTIPLE_SIMULTANEOUS_SENSOR_FAULTS": 2
+  },
+  "export_csv_bytes": 7898,
+  "export_json_bytes": 16229
+}

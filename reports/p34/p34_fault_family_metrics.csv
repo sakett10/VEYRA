@@ -1,0 +1,11 @@
+source,fault_family,n_cycles,n_true_faulty_channels,n_predicted_faulty_channels,precision,recall,f1,false_alarm_rate
+test_df,bias,80,107,109,0.8532,0.8692,0.8611,0.01579
+test_df,drift,80,110,107,0.9252,0.9,0.9124,0.00792
+test_df,frozen,80,109,64,0.9531,0.5596,0.7052,0.00297
+test_df,healthy,348,0,5,,,,0.00103
+test_df,missing_interval,80,111,114,0.9737,1.0,0.9867,0.00297
+test_df,missing_random,80,105,104,1.0,0.9905,0.9952,0.0
+test_df,noise,80,110,112,0.9643,0.9818,0.973,0.00396
+synthetic_extra,synthetic_clipping,348,348,200,0.97,0.5575,0.708,0.00133
+synthetic_extra,synthetic_intermittent,348,348,307,0.8436,0.7443,0.7908,0.01061
+synthetic_extra,synthetic_spikes,348,348,288,0.9826,0.8132,0.8899,0.00111

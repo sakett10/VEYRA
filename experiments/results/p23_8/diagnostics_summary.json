@@ -1,0 +1,13 @@
+{
+  "train_fs1_fault_types": {
+    "bias": 25,
+    "noise": 23,
+    "missing_interval": 20,
+    "frozen": 20,
+    "missing_random": 19,
+    "drift": 13
+  },
+  "train_fs1_std_healthy_mean": 3.035713263415949,
+  "train_fs1_std_noise_mean": 4.1844687904639235,
+  "scales_FS1": 3.309369992959615
+}

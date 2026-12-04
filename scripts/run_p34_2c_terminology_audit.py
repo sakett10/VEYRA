@@ -1,0 +1,165 @@
+"""P34.2-C Independent Terminology, Scale Discrepancy & Serializer Audit Script."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+import zipfile
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from veyra.data.constants import PHYSICAL_CHANNELS  # noqa: E402
+from veyra.data.ingestion import load_physical_channels  # noqa: E402
+from veyra.synthetic.fault_injection import compute_train_channel_scales  # noqa: E402
+
+OUT_DIR = ROOT / "reports" / "p34_2"
+OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def main() -> None:
+    # 1. Verify raw-waveform scale recomputation vs channel_scales_train.json
+    manifest_df = pd.read_csv(ROOT / "data" / "splits" / "uci_hydraulic_split_manifest.csv")
+    scales_saved = json.loads(
+        (ROOT / "data" / "synthetic" / "channel_scales_train.json").read_text(encoding="utf-8")
+    )
+    raw_chs = load_physical_channels(ROOT / "data" / "raw" / "uci_hydraulic_447")
+    scales_from_raw = compute_train_channel_scales(
+        raw_chs, manifest_df, assignment_id="primary"
+    )
+    raw_max_diff = max(
+        abs(float(scales_from_raw[ch]) - float(scales_saved[ch])) for ch in PHYSICAL_CHANNELS
+    )
+    assert raw_max_diff < 1e-12, f"Raw waveform scale diff too high: {raw_max_diff}"
+
+    # 2. Verify generated P34.2 summary & full inference artifacts
+    summ = json.loads(
+        (OUT_DIR / "p34_2_model_validation_summary.json").read_text(encoding="utf-8")
+    )
+    full_inf = json.loads(
+        (OUT_DIR / "p34_2_full_dataset_inference_summary.json").read_text(encoding="utf-8")
+    )
+    inv_df = pd.read_csv(OUT_DIR / "p34_2_file_inventory.csv")
+
+    assert summ["leakage_audit"]["channel_scales_train_only_max_diff"] < 1e-12
+    assert summ["leakage_audit"]["leakage_checks_passed"] is True
+    assert "clean_uci_far_overall" not in full_inf
+    assert full_inf["observed_uci_alert_rate_heldout_test"] == 0.00103
+    assert full_inf["observed_uci_alerts_heldout_test"] == 5
+    assert full_inf["observed_uci_observations_heldout_test"] == 4872
+    assert full_inf["observed_uci_alert_rate_all_2205_mixed_insample"] == 0.00042
+    assert summ["runtime_memory"]["process_working_set_mb"] is not None
+    assert summ["all_seven_evidence_states_verified"] is True
+
+    # Verify raw file inventory dimensions
+    inv_map = inv_df.set_index("filename").to_dict(orient="index")
+    assert inv_map["PS1.txt"]["columns"] == 6000
+    assert inv_map["FS1.txt"]["columns"] == 600
+    assert inv_map["TS1.txt"]["columns"] == 60
+    assert inv_map["CE.txt"]["rows"] == 2205 and inv_map["CE.txt"]["columns"] == 60
+    assert inv_map["profile.txt"]["rows"] == 2205 and inv_map["profile.txt"]["columns"] == 5
+
+    # 3. Repository scan for obsolete/misleading terminology in active product & dashboard modules
+    banned_phrases = (
+        "fault probability",
+        "clean_uci_far",
+        "calibrated conformal uncertainty",
+        "calibrated detector health probability",
+    )
+    scanned_files: list[str] = []
+    violations: list[str] = []
+    for folder in ("src/veyra/product", "src/veyra/ra_egcr", "dashboard"):
+        for p in sorted((ROOT / folder).rglob("*.py")):
+            scanned_files.append(p.relative_to(ROOT).as_posix())
+            txt = p.read_text(encoding="utf-8").lower()
+            for phrase in banned_phrases:
+                if phrase in txt:
+                    violations.append(f"{p.relative_to(ROOT).as_posix()}: {phrase!r}")
+    assert not violations, f"Obsolete terminology found: {violations}"
+
+    # 4. Verify historical reports/p34/ artifacts were NOT rewritten
+    backup_zip = ROOT / ".cache" / "p34_2_pre_remediation_backup.zip"
+    preserved_ok = True
+    checked_p34_files = 0
+    with zipfile.ZipFile(backup_zip, "r") as zf:
+        for name in zf.namelist():
+            if name.startswith("reports/p34/"):
+                disk_p = ROOT / name
+                if not disk_p.exists():
+                    preserved_ok = False
+                    break
+                h_zip = hashlib.sha256(zf.read(name)).hexdigest()
+                h_disk = hashlib.sha256(disk_p.read_bytes()).hexdigest()
+                if h_zip != h_disk:
+                    preserved_ok = False
+                    break
+                checked_p34_files += 1
+    assert preserved_ok and checked_p34_files > 0
+
+    # 5. Write reports/p34_2/terminology_metric_audit.md
+    scale_diff_val = summ["leakage_audit"]["channel_scales_train_only_max_diff"]
+    rss_mb = summ["runtime_memory"]["process_working_set_mb"]
+    md = [
+        "# P34.2-C Scientific Terminology, Scale Discrepancy & KPI Reporting Audit",
+        "",
+        "## 1. Investigation & Resolution of the `150.318` Scale Discrepancy",
+        "",
+        "### Source Root Cause",
+        "- `data/synthetic/channel_scales_train.json` is generated by `src/veyra/synthetic/fault_injection.py::compute_train_channel_scales()` over the **`1,419` non-purged primary `train` cycles**, weighting each cycle inversely by its regime-group size (`w_i = (1 / |G_i|) / Z`) and applying the **law of total variance across raw within-cycle waveform samples**:",
+        "  $$\\sigma_c = \\sqrt{\\sum_{i \\in \\mathcal{T}_{\\text{non-purged}}} w_i \\left(\\operatorname{Var}_t(x_{i,t}) + (\\bar{x}_i - \\mu_{w,c})^2\\right)}$$",
+        "- In P34, `scripts/run_p34_model_validation.py::_run_leakage_audit()` mistakenly computed `clean_tr[f'{ch}_mean'].std(ddof=0)` — unweighted, including the `81` boundary-purged cycles (`1,500` cycles), and **omitting the within-cycle waveform variance $\\operatorname{Var}_t(x_{i,t})$**.",
+        "- Because `EPS1` (`100 Hz` motor power, Watts) ramps across a wide power envelope within every `60 s` pressure cycle, its true train-only raw-waveform total std is `226.709 W`, whereas the unweighted std of `EPS1_mean` is `76.391 W`, producing `|76.391 - 226.709| = 150.31815742669897`.",
+        "- Worse, P34's `leakage_checks_passed` boolean ignored `max_scale_diff`, reporting `true` alongside `150.318`.",
+        "",
+        "### Verification of Source Fix",
+        f"- Direct raw-waveform recomputation (`compute_train_channel_scales`): `max_abs_diff = {raw_max_diff:.3e}`.",
+        f"- Exact law-of-total-variance recomputation from `cycle_features_14ch.csv` (`mean` + `std^2` on `1,419` non-purged train cycles): `max_abs_diff = {scale_diff_val:.3e}`.",
+        "- `leakage_checks_passed` now strictly enforces `channel_scales_train_only_max_diff < 1e-9`.",
+        "",
+        "---",
+        "",
+        "## 2. Score Calibration & Terminology Audit",
+        "",
+        "| Quantity | Producer | Calibration Status | Old Label (Invalidated) | Remediated Terminology |",
+        "|---|---|---|---|---|",
+        "| `detector_probs[ch]` | `ConsistencyAwareDetector` + `_apply_std_plausibility_guard` | **Uncalibrated** `[0, 1]` tree + OOD-variance score (threshold `tau_c` F1-tuned on `val_df`) | `fault probability`, `mean_fault_prob`, `fault_prob` | `detector score` / `anomaly_score` / `mean_anomaly_score` |",
+        "| `reliability_scores[ch]` | `DynamicReliabilityEstimator` | **Internal heuristic weight** in `[0, 1]` (capped at `0.50` `ACCEPT`, `0.25` `DEGRADED`, `0.00` `REJECT`) | `calibrated detector health probability` | `heuristic reliability score` / `reliability weight` |",
+        "| `uncertainty_intervals[ch]` | `RegimeAwareConformalEstimator` | **Split-conformal frequentist interval** on `val_df` (`alpha=0.10`; macro `0.9158`, micro `0.9187`, `5` sensors `<0.90`) | `calibrated conformal uncertainty` | `split-conformal reconstruction interval (90% nominal target)` |",
+        "| `diagnosis_confidence[t]` | `ReliabilityConditionDiagnoser` | **Uncalibrated** multi-class tree max score | `Model Score` / `confidence` | `Classifier Score (Uncalibrated)` |",
+        "| Raw `2,205`-cycle UCI flags | `RAEGCRPipeline.run(full_ing.feature_df)` | **Unlabelled real dataset** (`84.22%` train/val in-sample; `0` native sensor-fault labels) | `clean_uci_far` (`0.00042`) | `observed_uci_alert_rate_heldout_test` (`5/4,872 = 0.00103`, out-of-sample) & `observed_uci_alert_rate_all_2205_mixed_insample` (`13/30,870 = 0.00042`, mixed in-sample) |",
+        "| `test_df` uncorrupted-channel flags | `RAEGCRPipeline.run(test_df)` | **Synthetic benchmark** (`y_true == 0` across `828` rows) | `healthy_far` / `fpr_clean` | `non_faulty_channel_far` (`39/10,940 = 0.00356`) vs `pure_healthy_cycle_alert_rate` (`5/4,872 = 0.00103`) |",
+        "",
+        "---",
+        "",
+        "## 3. Additional Source Telemetry & Inventory Corrections",
+        "",
+        "- **Raw UCI File Inventory (`uci_adapter.py`, `registry.py`, `p34_2_file_inventory.csv`):** Fixed `files_summary` so raw UCI files report true physical dimensions (`2205 x 6000` at `100 Hz`, `2205 x 600` at `10 Hz`, `2205 x 60` at `1 Hz`, and `2205 x 5` for `profile.txt` with `status = EXCLUDED_NON_PHYSICAL`) instead of post-summarization `7` or `0 x 0`.",
+        f"- **Windows Process Memory (`K32GetProcessMemoryInfo`):** Fixed `process_working_set_mb` from `null` to `{rss_mb:.2f} MB`.",
+        "- **Dynamic Undercovered Sensor Lookup (`explanations.py`, `analysis_results.py`):** Removed hardcoded static sensor tuples and coverage strings; UI and multi-cycle validity checks now read empirical conformal coverage directly from `p34_2_model_validation_summary.json`.",
+        f"- **Repository Scan & Historical Preservation:** Scanned `{len(scanned_files)}` Python modules across `src/veyra/product`, `src/veyra/ra_egcr`, and `dashboard` (`0` prohibited phrases remaining) and verified SHA-256 parity of all `{checked_p34_files}` historical `reports/p34/` files.",
+    ]
+    (OUT_DIR / "terminology_metric_audit.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    print(
+        json.dumps(
+            {
+                "status": "PASS",
+                "raw_scale_max_diff": raw_max_diff,
+                "summary_scale_max_diff": scale_diff_val,
+                "process_rss_mb": rss_mb,
+                "scanned_files": len(scanned_files),
+                "historical_p34_files_verified_intact": checked_p34_files,
+            },
+            indent=2,
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

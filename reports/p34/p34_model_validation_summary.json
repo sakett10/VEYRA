@@ -1,0 +1,88 @@
+{
+  "test_df_rows": 828,
+  "test_df_fault_detection": {
+    "precision": 0.9366,
+    "recall": 0.8834,
+    "f1": 0.9092,
+    "healthy_far": 0.00356,
+    "confusion_matrix_tn_fp_fn_tp": [
+      10901,
+      39,
+      76,
+      576
+    ]
+  },
+  "overall_mean_sensor_coverage": 0.9158,
+  "nominal_target_coverage": 0.9,
+  "undercovered_sensors": [
+    "PS2 (0.8824)",
+    "EPS1 (0.8409)",
+    "FS2 (0.8689)",
+    "TS2 (0.8571)",
+    "VS1 (0.6667)"
+  ],
+  "leakage_audit": {
+    "manifest_group_overlap_train_val": 0,
+    "manifest_group_overlap_train_test": 0,
+    "manifest_group_overlap_val_test": 0,
+    "bench_parent_overlap_train_val": 0,
+    "bench_parent_overlap_train_test": 0,
+    "bench_parent_overlap_val_test": 0,
+    "purged_train_cycles_flagged": 81,
+    "edge_holdout_cycles_flagged": 81,
+    "channel_scales_train_only_max_diff": 150.31815742669897,
+    "leakage_checks_passed": true,
+    "known_fit_coupling_note": "RAEGCRPipeline.fit() lines 525-526 reuse full-train regime_estimator_ and val-calibrated uncertainty_/gate_ inside the train OOF diagnoser loop; test_df is never touched during fit/calibration."
+  },
+  "full_dataset_inference": {
+    "cycles_available": 2205,
+    "cycles_scanned": 2205,
+    "cycles_successfully_analysed": 2205,
+    "cycles_rejected_insufficient_evidence": 0,
+    "cycles_failed": 0,
+    "accounting_sum_matches": true,
+    "provenance_records_count": 30870,
+    "expected_provenance_records": 30870,
+    "deterministic_repeatability": true,
+    "nan_in_detector_probs": 0,
+    "nan_in_reliability": 0,
+    "nan_in_fused_means": 0,
+    "inf_in_fused_means": 0,
+    "clean_uci_far_overall": 0.00042,
+    "clean_uci_far_by_split": {
+      "train": 0.00038,
+      "val": 0.0,
+      "test": 0.00103
+    },
+    "joint_state_counts": {
+      "DEGRADING_EQUIP_HEALTHY_SENSORS": 2168,
+      "HEALTHY_EQUIP_HEALTHY_SENSORS": 27,
+      "DEGRADING_EQUIP_FAULTY_SENSOR": 8,
+      "MULTIPLE_SIMULTANEOUS_SENSOR_FAULTS": 2
+    },
+    "export_csv_bytes": 6386,
+    "export_json_bytes": 14719
+  },
+  "runtime_memory": {
+    "warm_system_load_sec": 1.024,
+    "full_14ch_uci_ingestion_and_profiling_sec": 20.085,
+    "full_2205_inference_no_provenance_sec": 2.12,
+    "full_2205_inference_with_provenance_sec": 7.522,
+    "per_cycle_latency_no_prov_ms": 0.961,
+    "per_cycle_latency_with_prov_ms": 3.411,
+    "throughput_cycles_per_sec_no_prov": 1040.31,
+    "explanation_and_export_1cycle_sec": 0.0094,
+    "peak_traced_inference_no_prov_mb": 16.56,
+    "peak_traced_inference_with_prov_mb": 29.4,
+    "process_working_set_mb": null
+  },
+  "seven_evidence_states_verified": [
+    "PRESENT_AND_HEALTHY",
+    "PRESENT_AND_SUSPECT",
+    "PRESENT_AND_DEGRADED",
+    "PRESENT_AND_QUARANTINED",
+    "MISSING_FROM_UPLOAD",
+    "PRESENT_BUT_INVALID",
+    "INSUFFICIENT_EVIDENCE"
+  ]
+}

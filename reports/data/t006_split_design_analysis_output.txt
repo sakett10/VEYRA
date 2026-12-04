@@ -1,0 +1,181 @@
+﻿# Captured output of: scripts/t006_split_design_analysis.py --features --reproduce-search
+# Run completed successfully at 2026-12-01 05:27 +05:30 (exit 0). A later re-run at 12:23 +05:30 failed because an OS Application Control policy blocked numpy.random; this log is the earlier, complete run of the same unchanged script.
+
+profile.txt cycles=2205; regime groups=39 {'CS': 3, 'SW': 36}; (c,v,p,a) runs=194; stable=1 runs=36
+
+Raw-data integrity
+  [PASS] sha256 archive/condition+monitoring+of+hydraulic+systems.zip 
+  [PASS] sha256 extracted/profile.txt 
+
+Leakage / integrity checks for PRIMARY
+  [PASS] L1 every cycle 0..2204 assigned exactly one split 
+  [PASS] L2 groups contiguous, disjoint, cover all cycles 
+  [PASS] L3 no regime group divided across splits 
+  [PASS] L4 no contiguous (cooler,valve,pump,acc) run divided (194 runs)
+  [PASS] L5 no val/test adjacent cycle pair 
+  [PASS] L6 every split contains every cooler/accumulator/pump/valve level {'train': [], 'val': [], 'test': []}
+  [PASS] L7 stable=1 cycles retained in every split (none discarded) {'train': 700, 'val': 28, 'test': 28}
+  [PASS] L8 all three cooler-settling episodes in train 
+  [PASS] L9 val and test each hold 14-19% of cycles {'train': 0.68, 'val': 0.162, 'test': 0.158}
+  [INFO] stable=1 contiguous runs spanning a split boundary: 6 [(0, 210), (599, 609), (732, 942), (1331, 1341), (1930, 1940), (2063, 2073)]
+  [INFO] purge m=3: 81 train cycles flagged (stable=1: 27); holdout edge cycles: 81 (val 39, test 42)
+
+Leakage / integrity checks for SENSITIVITY A2
+  [PASS] L1 every cycle 0..2204 assigned exactly one split 
+  [PASS] L2 groups contiguous, disjoint, cover all cycles 
+  [PASS] L3 no regime group divided across splits 
+  [PASS] L4 no contiguous (cooler,valve,pump,acc) run divided (194 runs)
+  [PASS] L5 no val/test adjacent cycle pair 
+  [PASS] L6 every split contains every cooler/accumulator/pump/valve level {'train': [], 'val': [], 'test': []}
+  [PASS] L7 stable=1 cycles retained in every split (none discarded) {'train': 680, 'val': 38, 'test': 38}
+  [PASS] L8 all three cooler-settling episodes in train 
+  [PASS] L9 val and test each hold 14-19% of cycles {'train': 0.675, 'val': 0.162, 'test': 0.162}
+  [INFO] stable=1 contiguous runs spanning a split boundary: 8 [(0, 210), (333, 343), (466, 476), (599, 609), (1065, 1075), (1198, 1208), (1331, 1341), (1797, 1807)]
+  [INFO] purge m=3: 72 train cycles flagged (stable=1: 23); holdout edge cycles: 72 (val 36, test 36)
+
+Leakage / integrity checks for SENSITIVITY A3
+  [PASS] L1 every cycle 0..2204 assigned exactly one split 
+  [PASS] L2 groups contiguous, disjoint, cover all cycles 
+  [PASS] L3 no regime group divided across splits 
+  [PASS] L4 no contiguous (cooler,valve,pump,acc) run divided (194 runs)
+  [PASS] L5 no val/test adjacent cycle pair 
+  [PASS] L6 every split contains every cooler/accumulator/pump/valve level {'train': [], 'val': [], 'test': []}
+  [PASS] L7 stable=1 cycles retained in every split (none discarded) {'train': 690, 'val': 28, 'test': 38}
+  [PASS] L8 all three cooler-settling episodes in train 
+  [PASS] L9 val and test each hold 14-19% of cycles {'train': 0.68, 'val': 0.158, 'test': 0.162}
+  [INFO] stable=1 contiguous runs spanning a split boundary: 6 [(0, 210), (333, 343), (599, 609), (1797, 1807), (1930, 1940), (2063, 2073)]
+  [INFO] purge m=3: 72 train cycles flagged (stable=1: 21); holdout edge cycles: 72 (val 30, test 42)
+
+Strategy comparison (labels/index structure only; seeded; no model performance)
+ ## R random-cycle 60/20/20
+     groups_divided 39/39
+     runs4_divided 158/194
+     holdout_exposed_pct 99.1
+     val_test_adjacent_pairs 187
+     test_states_seen_in_train_pct_stable0 100.0
+     test_states_seen_in_train_pct_stable1 100.0
+     missing_levels {}
+     cycles {'train': 1323, 'test': 441, 'val': 441}
+ ## T chronological 60/20/20
+     groups_divided 2/39
+     runs4_divided 2/194
+     holdout_exposed_pct 0.3
+     val_test_adjacent_pairs 1
+     test_states_seen_in_train_pct_stable0 0.0
+     test_states_seen_in_train_pct_stable1 0.0
+     missing_levels {'train': ['c=100'], 'val': ['c=3', 'a=115'], 'test': ['c=3', 'c=20']}
+     cycles {'train': 1323, 'val': 441, 'test': 441}
+ ## B random contiguous 4-condition runs
+     groups_divided 32/39
+     runs4_divided 0/194
+     holdout_exposed_pct 31.0
+     val_test_adjacent_pairs 11
+     test_states_seen_in_train_pct_stable0 17.9
+     test_states_seen_in_train_pct_stable1 95.7
+     missing_levels {'val': ['a=90', 'v=73']}
+     cycles {'val': 282, 'train': 1486, 'test': 437}
+ ## G regime groups (recommended)
+     groups_divided 0/39
+     runs4_divided 0/194
+     holdout_exposed_pct 11.5
+     val_test_adjacent_pairs 0
+     test_states_seen_in_train_pct_stable0 9.4
+     test_states_seen_in_train_pct_stable1 46.4
+     missing_levels {}
+     cycles {'train': 1500, 'val': 357, 'test': 348}
+ ## coarse (cooler,accumulator) runs: 14 [333, 133, 133, 133, 200, 133, 133, 133, 133, 200, 133, 133, 133, 142] -> min cycles to cover all 4 accumulator levels: 532 (24.1% of data)
+
+Split composition (primary)
+  train cycles=1500 (68.0%) groups=23 cooler={3: 558, 20: 476, 100: 466} acc={90: 584, 100: 266, 115: 215, 130: 435} pump={0: 926, 1: 328, 2: 246} valve={73: 200, 80: 200, 90: 200, 100: 900} stable1=700 states=85
+  val   cycles= 357 (16.2%) groups= 8 cooler={3: 82, 20: 133, 100: 142} acc={90: 132, 100: 51, 115: 92, 130: 82} pump={0: 152, 1: 82, 2: 123} valve={73: 80, 80: 80, 90: 80, 100: 117} stable1=28 states=34
+  test  cycles= 348 (15.8%) groups= 8 cooler={3: 92, 20: 123, 100: 133} acc={90: 92, 100: 82, 115: 92, 130: 82} pump={0: 143, 1: 82, 2: 123} valve={73: 80, 80: 80, 90: 80, 100: 108} stable1=28 states=34
+  pair coverage cooler-acc: total 12  {'train': 12, 'val': 8, 'test': 9}
+  pair coverage cooler-pump: total 9  {'train': 9, 'val': 6, 'test': 7}
+  pair coverage acc-pump: total 12  {'train': 12, 'val': 9, 'test': 9}
+  group table:  gid start-end len type c a p split
+    0    0- 209 210 CS   3   0 -1 train
+    1  210- 250  41 SW   3 130  2 val
+    2  251- 291  41 SW   3 130  1 train
+    3  292- 342  51 SW   3 130  0 train
+    4  343- 383  41 SW   3 115  2 train
+    5  384- 424  41 SW   3 115  1 test
+    6  425- 475  51 SW   3 115  0 train
+    7  476- 516  41 SW   3 100  2 train
+    8  517- 557  41 SW   3 100  1 train
+    9  558- 608  51 SW   3 100  0 test
+   10  609- 649  41 SW   3  90  2 train
+   11  650- 690  41 SW   3  90  1 val
+   12  691- 731  41 SW   3  90  0 train
+   13  732- 941 210 CS  20   0 -1 train
+   14  942- 982  41 SW  20 130  2 test
+   15  983-1023  41 SW  20 130  1 train
+   16 1024-1074  51 SW  20 130  0 val
+   17 1075-1115  41 SW  20 115  2 val
+   18 1116-1156  41 SW  20 115  1 train
+   19 1157-1207  51 SW  20 115  0 train
+   20 1208-1248  41 SW  20 100  2 train
+   21 1249-1289  41 SW  20 100  1 test
+   22 1290-1340  51 SW  20 100  0 train
+   23 1341-1381  41 SW  20  90  2 val
+   24 1382-1422  41 SW  20  90  1 train
+   25 1423-1463  41 SW  20  90  0 test
+   26 1464-1673 210 CS 100   0 -1 train
+   27 1674-1714  41 SW 100 130  2 train
+   28 1715-1755  41 SW 100 130  1 train
+   29 1756-1806  51 SW 100 130  0 test
+   30 1807-1847  41 SW 100 115  2 test
+   31 1848-1888  41 SW 100 115  1 train
+   32 1889-1939  51 SW 100 115  0 val
+   33 1940-1980  41 SW 100 100  2 train
+   34 1981-2021  41 SW 100 100  1 val
+   35 2022-2072  51 SW 100 100  0 train
+   36 2073-2113  41 SW 100  90  2 test
+   37 2114-2154  41 SW 100  90  1 train
+   38 2155-2204  50 SW 100  90  0 val
+
+Reproducing seeded constrained search (200000 draws, seed 20261201)
+  feasible candidates: 336
+  rank 1: score 8.723 cross-boundaries 27 val [1, 11, 16, 17, 23, 32, 34, 38] test [5, 9, 14, 21, 25, 29, 30, 36]
+  rank 2: score 10.268 cross-boundaries 24 val [3, 8, 9, 19, 23, 24, 28, 30] test [1, 6, 11, 12, 16, 21, 32, 33]
+  rank 3: score 10.273 cross-boundaries 24 val [8, 9, 15, 16, 17, 30, 34, 36] test [1, 3, 11, 19, 20, 24, 28, 32]
+  [PASS] search rank 1 equals embedded PRIMARY assignment 
+  [PASS] search ranks 2,3 equal embedded SENSITIVITY A2,A3 
+
+Descriptive feature diagnostics (14 physical channels; cycle means; NO models, NO performance metrics)
+ within-block (settled, stable=0) residual autocorrelation lags 1..6; 'exceeds' = above permutation-null 97.5th pct
+  PS1   lags exceeding null: [6]  obs=-0.17 -0.16 -0.01 -0.05 -0.06 +0.05
+  PS2   lags exceeding null: [6]  obs=-0.18 -0.16 -0.01 -0.05 -0.06 +0.05
+  PS3   lags exceeding null: [6]  obs=-0.18 -0.16 -0.01 -0.05 -0.05 +0.04
+  PS4   lags exceeding null: [1, 2]  obs=+0.63 +0.28 -0.04 -0.19 -0.28 -0.30
+  PS5   lags exceeding null: [1, 2, 3]  obs=+0.57 +0.24 +0.01 -0.15 -0.24 -0.29
+  PS6   lags exceeding null: [1, 2, 3]  obs=+0.56 +0.23 -0.00 -0.15 -0.24 -0.28
+  EPS1  lags exceeding null: [6]  obs=-0.17 -0.16 -0.01 -0.05 -0.06 +0.05
+  FS1   lags exceeding null: [6]  obs=-0.18 -0.16 -0.01 -0.05 -0.05 +0.05
+  FS2   lags exceeding null: [1, 2]  obs=+0.62 +0.30 +0.04 -0.13 -0.25 -0.32
+  TS1   lags exceeding null: [1, 2, 3]  obs=+0.56 +0.31 +0.12 -0.09 -0.24 -0.31
+  TS2   lags exceeding null: [1, 2]  obs=+0.45 +0.11 -0.02 -0.15 -0.20 -0.19
+  TS3   lags exceeding null: [1, 2, 3]  obs=+0.66 +0.36 +0.10 -0.10 -0.25 -0.35
+  TS4   lags exceeding null: [1, 2, 3]  obs=+0.52 +0.25 +0.04 -0.10 -0.23 -0.29
+  VS1   lags exceeding null: [1]  obs=+0.09 -0.17 -0.08 -0.08 -0.05 -0.02
+ boundary adjacency: median distance (13 channels, PS4 excluded) from post-boundary cycle to nearest of previous 5 cycles, as a multiple of the median consecutive within-block distance (0.071); offsets 0..15
+  cooler (n= 2): 4.6 8.6 11.9 15.7 18.8 21.6 23.7 25.7 27.3 28.9 30.5 31.8 32.9 34.0 34.9 36.1
+  acc    (n=11): 1.3 1.2 1.3 1.1 1.2 1.1 1.1 1.3 1.0 1.4 7.6 8.5 8.4 8.3 8.6 8.3
+  pump   (n=36): 4.1 3.5 3.6 3.7 3.9 4.3 4.7 3.7 3.8 3.7 4.1 4.2 4.4 4.7 5.0 4.1
+ standardized mean difference (pooled SD of all cycles): train->val, train->test | cooler 3 vs cooler 100
+  PS1   +0.09 +0.13 | +0.28
+  PS2   +0.05 +0.09 | +0.47
+  PS3   +0.04 -0.05 | -1.77
+  PS4   +0.39 +0.43 | -1.78
+  PS5   +0.25 +0.15 | -2.39
+  PS6   +0.25 +0.15 | -2.39
+  EPS1  +0.26 +0.23 | -1.01
+  FS1   -0.05 -0.13 | -1.08
+  FS2   +0.24 +0.12 | -2.32
+  TS1   -0.26 -0.15 | +2.38
+  TS2   -0.27 -0.16 | +2.38
+  TS3   -0.26 -0.15 | +2.37
+  TS4   -0.26 -0.15 | +2.39
+  VS1   -0.20 -0.01 | +2.17
+ PS4 exact-zero cycle means by split: {'train': '882/1500', 'val': '192/357', 'test': '164/348'} | by cooler: {3: '578/732', 20: '660/732', 100: '0/741'}
+
+OVERALL: ALL HARD CHECKS PASS

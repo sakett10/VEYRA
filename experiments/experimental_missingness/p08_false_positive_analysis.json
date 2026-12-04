@@ -1,0 +1,166 @@
+{
+  "regime_a_unseen_benign": {
+    "Baseline_98f": {
+      "by_scenario": {
+        "benign_missing_interval": {
+          "n_rows": 87,
+          "total_fp_sensor_cycles": 9,
+          "rows_with_any_fp": 8,
+          "far": 0.007389162561576354
+        },
+        "benign_missing_random": {
+          "n_rows": 87,
+          "total_fp_sensor_cycles": 6,
+          "rows_with_any_fp": 6,
+          "far": 0.0049261083743842365
+        },
+        "benign_missing_samples": {
+          "n_rows": 52,
+          "total_fp_sensor_cycles": 1,
+          "rows_with_any_fp": 1,
+          "far": 0.0013736263736263737
+        }
+      },
+      "benign_missing_sensor_far": 0.032,
+      "benign_missing_sensor_fp_count": 8,
+      "other_healthy_sensor_far": 0.002745367192862045,
+      "other_healthy_sensor_fp_count": 8
+    },
+    "Augmented_154f": {
+      "by_scenario": {
+        "benign_missing_interval": {
+          "n_rows": 87,
+          "total_fp_sensor_cycles": 83,
+          "rows_with_any_fp": 81,
+          "far": 0.06814449917898194
+        },
+        "benign_missing_random": {
+          "n_rows": 87,
+          "total_fp_sensor_cycles": 70,
+          "rows_with_any_fp": 67,
+          "far": 0.05747126436781609
+        },
+        "benign_missing_samples": {
+          "n_rows": 52,
+          "total_fp_sensor_cycles": 12,
+          "rows_with_any_fp": 11,
+          "far": 0.016483516483516484
+        }
+      },
+      "benign_missing_sensor_far": 0.632,
+      "benign_missing_sensor_fp_count": 158,
+      "other_healthy_sensor_far": 0.0024021962937542897,
+      "other_healthy_sensor_fp_count": 7
+    },
+    "Hybrid": {
+      "by_scenario": {
+        "benign_missing_interval": {
+          "n_rows": 87,
+          "total_fp_sensor_cycles": 83,
+          "rows_with_any_fp": 81,
+          "far": 0.06814449917898194
+        },
+        "benign_missing_random": {
+          "n_rows": 87,
+          "total_fp_sensor_cycles": 70,
+          "rows_with_any_fp": 67,
+          "far": 0.05747126436781609
+        },
+        "benign_missing_samples": {
+          "n_rows": 52,
+          "total_fp_sensor_cycles": 12,
+          "rows_with_any_fp": 11,
+          "far": 0.016483516483516484
+        }
+      },
+      "benign_missing_sensor_far": 0.632,
+      "benign_missing_sensor_fp_count": 158,
+      "other_healthy_sensor_far": 0.0024021962937542897,
+      "other_healthy_sensor_fp_count": 7,
+      "hybrid_test_routed_to_154f_count": 466,
+      "hybrid_benign_healthy_routed_to_154f_count": 226
+    }
+  },
+  "regime_b_benign_aware": {
+    "Baseline_98f": {
+      "by_scenario": {
+        "benign_missing_interval": {
+          "n_rows": 87,
+          "total_fp_sensor_cycles": 3,
+          "rows_with_any_fp": 3,
+          "far": 0.0024630541871921183
+        },
+        "benign_missing_random": {
+          "n_rows": 87,
+          "total_fp_sensor_cycles": 2,
+          "rows_with_any_fp": 2,
+          "far": 0.0016420361247947454
+        },
+        "benign_missing_samples": {
+          "n_rows": 52,
+          "total_fp_sensor_cycles": 0,
+          "rows_with_any_fp": 0,
+          "far": 0.0
+        }
+      },
+      "benign_missing_sensor_far": 0.012,
+      "benign_missing_sensor_fp_count": 3,
+      "other_healthy_sensor_far": 0.0006863417982155113,
+      "other_healthy_sensor_fp_count": 2
+    },
+    "Augmented_154f": {
+      "by_scenario": {
+        "benign_missing_interval": {
+          "n_rows": 87,
+          "total_fp_sensor_cycles": 9,
+          "rows_with_any_fp": 9,
+          "far": 0.007389162561576354
+        },
+        "benign_missing_random": {
+          "n_rows": 87,
+          "total_fp_sensor_cycles": 2,
+          "rows_with_any_fp": 2,
+          "far": 0.0016420361247947454
+        },
+        "benign_missing_samples": {
+          "n_rows": 52,
+          "total_fp_sensor_cycles": 0,
+          "rows_with_any_fp": 0,
+          "far": 0.0
+        }
+      },
+      "benign_missing_sensor_far": 0.044,
+      "benign_missing_sensor_fp_count": 11,
+      "other_healthy_sensor_far": 0.0,
+      "other_healthy_sensor_fp_count": 0
+    },
+    "Hybrid": {
+      "by_scenario": {
+        "benign_missing_interval": {
+          "n_rows": 87,
+          "total_fp_sensor_cycles": 9,
+          "rows_with_any_fp": 9,
+          "far": 0.007389162561576354
+        },
+        "benign_missing_random": {
+          "n_rows": 87,
+          "total_fp_sensor_cycles": 2,
+          "rows_with_any_fp": 2,
+          "far": 0.0016420361247947454
+        },
+        "benign_missing_samples": {
+          "n_rows": 52,
+          "total_fp_sensor_cycles": 0,
+          "rows_with_any_fp": 0,
+          "far": 0.0
+        }
+      },
+      "benign_missing_sensor_far": 0.044,
+      "benign_missing_sensor_fp_count": 11,
+      "other_healthy_sensor_far": 0.0,
+      "other_healthy_sensor_fp_count": 0,
+      "hybrid_test_routed_to_154f_count": 466,
+      "hybrid_benign_healthy_routed_to_154f_count": 226
+    }
+  }
+}

@@ -1,0 +1,5 @@
+condition_slice,n_rows,sensor_fault_far,sensor_fault_recall,sensor_fault_f1,diag_mean_macro_f1,mean_reliability
+normal_operating_healthy,11,0.0,,,0.7638888888888888,0.9997638612558126
+equipment_degradation_only,337,0.000847816871555744,,,0.7936936700199493,0.9983824129372126
+sensor_fault_optimal_equip,10,0.0,1.0,1.0,0.7884615384615384,0.9168648428818801
+combined_fault_and_degradation,470,0.005723905723905724,0.8765625,0.908502024291498,0.7712663057127652,0.9093976166002345

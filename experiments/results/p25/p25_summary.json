@@ -1,0 +1,115 @@
+{
+  "runtime_sec": 97.08,
+  "joint_reasoning_scenarios": [
+    {
+      "scenario": "temp_degradation_no_sensor_fault",
+      "n": 215,
+      "expected_joint_state": "DEGRADING_EQUIP_HEALTHY_SENSORS",
+      "joint_state_match_rate": 0.986046511627907,
+      "sensor_recall": NaN,
+      "sensor_far": 0.0009966777408637873,
+      "equip_target_acc": 0.7569767441860465,
+      "mean_confounding_risk": 0.009918987847601573
+    },
+    {
+      "scenario": "ts2_drift_no_equip_temp_deg",
+      "n": 11,
+      "expected_joint_state": "HEALTHY_EQUIP_FAULTY_SENSOR",
+      "joint_state_match_rate": 0.0,
+      "sensor_recall": 1.0,
+      "sensor_far": 0.07692307692307693,
+      "equip_target_acc": 0.8181818181818181,
+      "mean_confounding_risk": 0.15537933812233842
+    },
+    {
+      "scenario": "ps2_bias_optimal_equip",
+      "n": 11,
+      "expected_joint_state": "HEALTHY_EQUIP_FAULTY_SENSOR",
+      "joint_state_match_rate": 0.5454545454545454,
+      "sensor_recall": 1.0,
+      "sensor_far": 0.0,
+      "equip_target_acc": 0.8409090909090909,
+      "mean_confounding_risk": 0.1601928645556535
+    },
+    {
+      "scenario": "equip_deg_plus_fs1_noise",
+      "n": 337,
+      "expected_joint_state": "DEGRADING_EQUIP_FAULTY_SENSOR",
+      "joint_state_match_rate": 0.9762611275964391,
+      "sensor_recall": 1.0,
+      "sensor_far": 0.0011412919424788862,
+      "equip_target_acc": 0.7974777448071217,
+      "mean_confounding_risk": 0.3519829142737635
+    },
+    {
+      "scenario": "equip_deg_plus_multi_fault",
+      "n": 337,
+      "expected_joint_state": "MULTIPLE_SIMULTANEOUS_SENSOR_FAULTS",
+      "joint_state_match_rate": 1.0,
+      "sensor_recall": 1.0,
+      "sensor_far": 0.055300782303749664,
+      "equip_target_acc": 0.7270029673590505,
+      "mean_confounding_risk": 0.36589926143498575
+    },
+    {
+      "scenario": "insufficient_evidence_8_missing",
+      "n": 348,
+      "expected_joint_state": "INSUFFICIENT_EVIDENCE",
+      "joint_state_match_rate": 1.0,
+      "sensor_recall": 1.0,
+      "sensor_far": 0.02586206896551724,
+      "equip_target_acc": 0.5675287356321839,
+      "mean_confounding_risk": 0.005902075385690621
+    }
+  ],
+  "experts_summary": [
+    {
+      "expert": "Adaptive_Selector",
+      "mean_norm_mae": 0.03143167939698503,
+      "mean_mae": 0.5625327702172458,
+      "mean_rmse": 0.7490373074695499,
+      "mean_coverage": 0.9298529000527116,
+      "eps1_mae": 6.4225294347869575
+    },
+    {
+      "expert": "CrossModal_Expert",
+      "mean_norm_mae": 0.03415821400577031,
+      "mean_mae": 0.6131958497019437,
+      "mean_rmse": 0.8350076271369316,
+      "mean_coverage": 0.9083685901428368,
+      "eps1_mae": 6.998785596919403
+    },
+    {
+      "expert": "Median_Baseline",
+      "mean_norm_mae": 0.6231523350193485,
+      "mean_mae": 8.290980941426273,
+      "mean_rmse": 10.285614034899709,
+      "mean_coverage": 0.26980728916863483,
+      "eps1_mae": 74.1520239130434
+    },
+    {
+      "expert": "RA_EGCR",
+      "mean_norm_mae": 0.028984530494400897,
+      "mean_mae": 0.5523355709277488,
+      "mean_rmse": 0.7228151032652134,
+      "mean_coverage": 0.9290696920326614,
+      "eps1_mae": 6.4225294347869575
+    },
+    {
+      "expert": "Statistical_Expert",
+      "mean_norm_mae": 0.09117940879098643,
+      "mean_mae": 0.9735699452332612,
+      "mean_rmse": 1.4909817531735208,
+      "mean_coverage": 0.7135913639475504,
+      "eps1_mae": 8.765989544453197
+    },
+    {
+      "expert": "Temporal_Expert",
+      "mean_norm_mae": 0.09034479724380529,
+      "mean_mae": 3.8074325154138733,
+      "mean_rmse": 8.390945951926401,
+      "mean_coverage": 0.8912815450625836,
+      "eps1_mae": 44.8163181994403
+    }
+  ]
+}

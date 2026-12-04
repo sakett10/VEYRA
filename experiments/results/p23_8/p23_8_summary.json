@@ -1,0 +1,38 @@
+{
+  "runtime_sec": 195.96,
+  "calibration_sparse_cells": {
+    "oracle_nondedup": 2,
+    "detector_dedup": 7
+  },
+  "overall_mean_sensor_coverage": {
+    "oracle_nondedup": 0.9286772800711006,
+    "detector_dedup_global_gate": 0.9290696920326615,
+    "detector_dedup_sensor_gate": 0.9290696920326615
+  },
+  "group_9_coverage": {
+    "oracle_nondedup": 0.9291338582677166,
+    "detector_dedup_sensor_gate": 0.9133858267716536
+  },
+  "min_sensor_coverage": {
+    "oracle_nondedup": 0.8043478260869565,
+    "detector_dedup_sensor_gate": 0.8043478260869565
+  },
+  "min_group_coverage": {
+    "oracle_nondedup": 0.8615384615384616,
+    "detector_dedup_sensor_gate": 0.8615384615384616
+  },
+  "fs1_multifault_remediation": {
+    "missing_plus_drift_plus_noise_f1": 0.8996122361051271,
+    "missing_plus_drift_plus_noise_recall": 1.0,
+    "per_channel_recall": {
+      "PS1": 1.0,
+      "TS2": 1.0,
+      "FS1": 1.0
+    },
+    "test_clean_fs1_far": 0.0,
+    "benign_test_overall_far": 0.01713756368689208,
+    "benign_test_overall_recall": 0.8689384010484927,
+    "equip_deg_only_fs1_far": 0.0
+  },
+  "insufficient_evidence_8_missing_reject_rate": 1.0
+}
