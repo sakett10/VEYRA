@@ -11,6 +11,10 @@ import pandas as pd
 
 from veyra.data.constants import PHYSICAL_CHANNELS
 from veyra.data.ingestion import CHANNEL_LENGTHS, CYCLE_FEATURE_SUFFIXES, EXCLUDED_VIRTUAL_CHANNELS
+from veyra.experimental.missingness_features import (
+    MISSINGNESS_FEATURE_NAMES,
+    extract_missingness_features,
+)
 
 from .base_adapter import BaseFormatAdapter, DatasetValidationError, RawDatasetPayload
 from .profiling import profile_raw_channel_matrix
@@ -48,8 +52,13 @@ def is_uci_channel_filename(filename: str) -> str | None:
     return None
 
 
-def summarize_uci_matrix_to_features(channel: str, matrix: np.ndarray) -> pd.DataFrame:
-    """Compute the 7 VEYRA cycle summary features for each row (cycle) in a UCI channel matrix.
+def summarize_uci_matrix_to_features(
+    channel: str,
+    matrix: np.ndarray,
+    *,
+    include_missingness: bool = False,
+) -> pd.DataFrame:
+    """Compute the 7 VEYRA cycle summary features (and optionally 4 missingness features) per cycle.
 
     Vectorized to match ``veyra.data.ingestion.compute_cycle_features_for_channel`` exactly
     (preserving NaN positions for diff1_std and half_delta; masking +/-Inf to NaN for stats
@@ -60,7 +69,10 @@ def summarize_uci_matrix_to_features(channel: str, matrix: np.ndarray) -> pd.Dat
         arr = arr.reshape(1, -1)
     n_cycles, n_steps = arr.shape
     if n_steps < 1:
-        return pd.DataFrame(columns=[f"{channel}_{suf}" for suf in CYCLE_FEATURE_SUFFIXES])
+        cols_empty = [f"{channel}_{suf}" for suf in CYCLE_FEATURE_SUFFIXES]
+        if include_missingness:
+            cols_empty.extend(f"{channel}_{m}" for m in MISSINGNESS_FEATURE_NAMES)
+        return pd.DataFrame(columns=cols_empty)
 
     mid = n_steps // 2
     all_finite = bool(np.isfinite(arr).all())
@@ -111,6 +123,21 @@ def summarize_uci_matrix_to_features(channel: str, matrix: np.ndarray) -> pd.Dat
         f"{channel}_half_delta": half_delta,
         f"{channel}_iqr": iqr,
     }
+    if include_missingness:
+        if all_finite:
+            for m_name in MISSINGNESS_FEATURE_NAMES:
+                cols[f"{channel}_{m_name}"] = np.zeros(n_cycles, dtype=np.float64)
+        else:
+            miss_arrays = {
+                m_name: np.zeros(n_cycles, dtype=np.float64) for m_name in MISSINGNESS_FEATURE_NAMES
+            }
+            for i in range(n_cycles):
+                if not np.all(np.isfinite(arr_clean[i])):
+                    m_feats = extract_missingness_features(arr_clean[i])
+                    for m_name, m_val in m_feats.items():
+                        miss_arrays[m_name][i] = m_val
+            for m_name in MISSINGNESS_FEATURE_NAMES:
+                cols[f"{channel}_{m_name}"] = miss_arrays[m_name]
     return pd.DataFrame(cols, index=np.arange(n_cycles))
 
 
@@ -189,7 +216,7 @@ class UciHydraulicAdapter(BaseFormatAdapter):
             sampling_hz=hz,
             expected_samples_per_cycle=expected_len,
         )
-        feat_df = summarize_uci_matrix_to_features(channel, mat)
+        feat_df = summarize_uci_matrix_to_features(channel, mat, include_missingness=True)
         n_cyc, n_smp = int(mat.shape[0]), int(mat.shape[1])
         del mat
         return RawDatasetPayload(

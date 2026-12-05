@@ -11,6 +11,10 @@ import pandas as pd
 
 from veyra.data.constants import PHYSICAL_CHANNELS
 from veyra.data.ingestion import CYCLE_FEATURE_SUFFIXES
+from veyra.experimental.missingness_features import (
+    MISSINGNESS_FEATURE_NAMES,
+    extract_missingness_features,
+)
 
 CHANNEL_UNITS: dict[str, str] = {
     "PS1": "bar",
@@ -63,14 +67,26 @@ class IngestionValidationResult:
 
 
 def _summarize_series_to_cycle_row(df: pd.DataFrame, present_sensors: list[str]) -> pd.DataFrame:
-    """Summarize a multi-row time-series recording into 98 VEYRA cycle features."""
+    """Summarize a multi-row time-series recording into 154 VEYRA cycle features (98 stats + 56 missingness)."""
     row: dict[str, float] = {}
+    miss_row: dict[str, float] = {}
     for ch in PHYSICAL_CHANNELS:
         if ch not in present_sensors or ch not in df.columns:
             for suf in CYCLE_FEATURE_SUFFIXES:
                 row[f"{ch}_{suf}"] = np.nan
+            for m_name in MISSINGNESS_FEATURE_NAMES:
+                miss_row[f"{ch}_{m_name}"] = 1.0
             continue
         vals = df[ch].to_numpy(dtype=np.float64)
+        vals_clean = np.where(np.isfinite(vals), vals, np.nan)
+        m_feats = (
+            extract_missingness_features(vals_clean)
+            if vals_clean.size > 0
+            else {m_name: 1.0 for m_name in MISSINGNESS_FEATURE_NAMES}
+        )
+        for m_name in MISSINGNESS_FEATURE_NAMES:
+            miss_row[f"{ch}_{m_name}"] = float(m_feats[m_name])
+
         finite = vals[np.isfinite(vals)]
         if len(finite) == 0:
             for suf in CYCLE_FEATURE_SUFFIXES:
@@ -88,6 +104,7 @@ def _summarize_series_to_cycle_row(df: pd.DataFrame, present_sensors: list[str])
         row[f"{ch}_diff1_std"] = float(np.std(diffs))
         row[f"{ch}_half_delta"] = lh - fh
         row[f"{ch}_iqr"] = float(q75 - q25)
+    row.update(miss_row)
     return pd.DataFrame([row])
 
 
@@ -156,10 +173,14 @@ def validate_and_ingest_csv(
                     est_hz = float(1.0 / np.median(pos_diffs))
         else:
             n_dup_ts = int(parsed_ts.duplicated().sum())
-            diffs = np.diff(np.sort(parsed_ts.dropna().astype("int64").to_numpy())) / 1e9
-            pos_diffs = diffs[diffs > 0]
-            if len(pos_diffs) > 0:
-                est_hz = float(1.0 / np.median(pos_diffs))
+            parsed_valid = parsed_ts.dropna().sort_values()
+            if len(parsed_valid) > 1:
+                diffs = np.diff(
+                    (parsed_valid - parsed_valid.iloc[0]).dt.total_seconds().to_numpy(dtype=np.float64)
+                )
+                pos_diffs = diffs[diffs > 0]
+                if len(pos_diffs) > 0:
+                    est_hz = float(1.0 / np.median(pos_diffs))
         if n_dup_ts > 0:
             warnings.append(f"Detected {n_dup_ts} duplicate timestamp(s) in '{ts_col}'.")
         if (
@@ -171,12 +192,16 @@ def validate_and_ingest_csv(
                 f"Estimated rate ({est_hz:.2f} Hz) differs from expected ({expected_hz:.2f} Hz)."
             )
 
-    # Check whether pre-summarized 98-feature schema or raw sensor columns
+    # Check whether pre-summarized 154/98-feature schema or raw sensor columns
     req_98 = [f"{ch}_{suf}" for ch in PHYSICAL_CHANNELS for suf in CYCLE_FEATURE_SUFFIXES]
+    req_56 = [f"{ch}_{m}" for ch in PHYSICAL_CHANNELS for m in MISSINGNESS_FEATURE_NAMES]
+    req_154 = req_98 + req_56
+    is_pre_154 = all(c in work.columns for c in req_154)
     is_pre_summarized = all(c in work.columns for c in req_98)
     present_raw = [c for c in PHYSICAL_CHANNELS if c in work.columns]
+    known_cols = set(req_154) if is_pre_154 else set(req_98)
     unmapped = [
-        c for c in work.columns if c not in PHYSICAL_CHANNELS and c not in req_98 and c != ts_col
+        c for c in work.columns if c not in PHYSICAL_CHANNELS and c not in known_cols and c != ts_col
     ]
     if unmapped:
         warnings.append(
@@ -196,7 +221,7 @@ def validate_and_ingest_csv(
         )
 
     # Check numeric types, ±Inf, and missingness
-    check_cols = req_98 if is_pre_summarized else present_raw
+    check_cols = (req_154 if is_pre_154 else req_98) if is_pre_summarized else present_raw
     n_non_finite = 0
     for c in check_cols:
         coerced = pd.to_numeric(work[c], errors="coerce")
@@ -224,8 +249,18 @@ def validate_and_ingest_csv(
 
     if errors:
         feature_df = pd.DataFrame()
+    elif is_pre_154:
+        feature_df = work[req_154].copy()
     elif is_pre_summarized:
+        warnings.append(
+            "Uploaded pre-summarized 98-feature CSV lacks sample-level missingness columns; "
+            "sub-cycle missingness is recorded as NaN (1.0 when channel mean is NaN)."
+        )
         feature_df = work[req_98].copy()
+        for ch in PHYSICAL_CHANNELS:
+            col_miss = np.where(np.isfinite(feature_df[f"{ch}_mean"].to_numpy(dtype=np.float64)), np.nan, 1.0)
+            for m_name in MISSINGNESS_FEATURE_NAMES:
+                feature_df[f"{ch}_{m_name}"] = col_miss
     else:
         feature_df = _summarize_series_to_cycle_row(work, present_raw)
 

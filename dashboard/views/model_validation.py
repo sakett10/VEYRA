@@ -1,7 +1,8 @@
-"""Model Validation view: separated synthetic benchmark, observed UCI behaviour & baselines."""
+"""Page 4 — Model Validation: 4-category label boundary, separated benchmarks, baselines & limitations."""
 
 from __future__ import annotations
 
+import html
 from typing import Any
 
 import numpy as np
@@ -19,11 +20,15 @@ from dashboard.theme import render_kpi_grid, status_pill
 
 def render_model_validation(system: dict[str, Any]) -> None:
     _ = system
-    st.header("Model Validation & Scientific Benchmarks")
-    st.caption(
-        "Strictly distinguishes (A) synthetic sensor-fault benchmark performance on held-out "
-        "UCI cycles, (B) observed alert behaviour on unlabelled raw UCI cycles, and "
-        "(C) cross-domain adapter tests with software-injected faults."
+    st.markdown(
+        '<div class="veyra-surface">'
+        '<div class="veyra-kicker">INDEPENDENT BENCHMARKS &amp; SCIENTIFIC LIMITATIONS</div>'
+        '<h1 style="margin:0 0 6px 0; font-size:1.68rem; font-weight:700;">Model Validation &amp; Scientific Benchmarks</h1>'
+        '<p class="veyra-muted" style="margin:0;">'
+        "Strict epistemological separation across synthetic fault-injection evaluation, native equipment-condition "
+        "labels, absent field sensor-fault labels, and external schema-compatibility tests.</p>"
+        "</div>",
+        unsafe_allow_html=True,
     )
 
     arts = load_p34_validation_artifacts()
@@ -41,27 +46,59 @@ def render_model_validation(system: dict[str, Any]) -> None:
     rt = arts.get("runtime", {})
     cov16 = arts.get("coverage_16384", {})
 
-    # 1. Model architecture
-    st.subheader("1. Model Architecture & Score Semantics")
+    # Clear 4-Class Evaluation Ground-Truth Matrix
+    st.subheader("0. Ground-Truth & Validation Data Distinction")
+    gt_rows = [
+        (
+            "1. Synthetic Fault-Injection Evaluation",
+            "Held-out test_df (UCI ID 447, n=828 rows, 348 parent cycles)",
+            status_pill("Available (D004)", "pass"),
+            "Precision 0.9366, Recall 0.8834, F1 0.9092, Non-Faulty FAR 0.00356, MAE 0.0246 (TP)",
+        ),
+        (
+            "2. Native Equipment-Condition Labels",
+            "UCI profile.txt (Cooler, Valve, Pump, Accumulator)",
+            status_pill("Available (D005)", "info"),
+            "Equipment degradation targets separated from sensor fault masks (CE/CP/SE excluded per D012)",
+        ),
+        (
+            "3. Independently Verified Field Sensor-Fault Labels",
+            "Real unlabelled UCI cycles",
+            status_pill("UNAVAILABLE", "fail"),
+            "Observed unlabelled alert rate only (0.00103 test / 0.00042 all-2,205) — NEVER called verified FPR",
+        ),
+        (
+            "4. External Dataset Validation",
+            "6-ch Paderborn-compatible schema adapter windows",
+            status_pill("Synthetic/Schema Only", "warn"),
+            "Unit-tested adapter & standalone HGBR/conformal behaviour on synthetic windows — NOT real .mat recordings",
+        ),
+    ]
+    gt_cards_html = "".join(
+        '<div class="veyra-gt-row">'
+        f'<div style="color:#F1F5F9;font-size:0.86rem;font-weight:600;word-break:break-word;">{html.escape(cat)}</div>'
+        f'<div style="color:#CBD5E1;font-size:0.83rem;word-break:break-word;">{html.escape(scope)}</div>'
+        f"<div>{badge}</div>"
+        f'<div style="color:#94A3B8;font-size:0.83rem;line-height:1.45;word-break:break-word;">{html.escape(claim)}</div>'
+        "</div>"
+        for cat, scope, badge, claim in gt_rows
+    )
+    st.markdown(f'<div class="veyra-panel">{gt_cards_html}</div>', unsafe_allow_html=True)
+
+    # 1. Benchmark Configuration & Split Methodology
+    st.subheader("1. Benchmark Configuration & Split Methodology")
+    n_parents = summ.get("test_df_unique_parent_cycles", 348)
     st.markdown(
         '<div class="veyra-surface">'
-        "<b>RA-EGCR (Regime-Aware Evidence-Gated Conformal Reconstruction)</b><br/>"
+        "<b>Frozen RA-EGCR Configuration (D012 / D013 / D017)</b><br/>"
         '<span class="veyra-muted">'
-        "182-feature ConsistencyAwareDetector (uncalibrated tree anomaly score + sensor-calibrated "
-        "F1 decision threshold &tau;<sub>c</sub>) + physical std plausibility guard &rarr; "
-        "OperatingRegimeEstimator (cooler 3/20/100%) &rarr; "
-        "MultiPathwayReconstructor (Primary + Strict Cross-Modal HGBR) &rarr; "
-        "RegimeAwareConformalEstimator (&alpha;=0.10, split-conformal on val) &rarr; "
-        "EvidenceGate (ACCEPT / DEGRADED / REJECT) &rarr; "
-        "DynamicReliabilityEstimator (heuristic reliability weight in [0, 1]) &rarr; "
-        "JointEquipmentSensorReasoner."
+        "14 physical channels (CE/CP/SE excluded per D012) &bull; Regime-group holdout across 39 contiguous episodes "
+        "(1,500 train / 357 val / 348 test parent cycles; +/-3 boundary purge) &bull; 182-feature ConsistencyAwareDetector "
+        "(CV=2, val F1 threshold tau_c) &bull; MultiPathwayReconstructor (HGBR) &bull; RegimeAwareConformalEstimator "
+        "(alpha=0.10 calibrated strictly on val) &bull; EvidenceGate (ACCEPT/DEGRADED/REJECT) &bull; random_state=20261201."
         "</span></div>",
         unsafe_allow_html=True,
     )
-
-    # 2–3. Dataset protocol & Split integrity
-    st.subheader("2–3. Split Integrity & Train-Only Scale Audit")
-    n_parents = summ.get("test_df_unique_parent_cycles", 348)
     render_kpi_grid(
         [
             {
@@ -98,17 +135,17 @@ def render_model_validation(system: dict[str, Any]) -> None:
         ],
         min_card_px=195,
     )
-    st.caption(f"Audit note: {leak['known_fit_coupling_note']}")
+    st.caption(f"Split audit note: {leak['known_fit_coupling_note']}")
 
-    # 4. Synthetic Fault Detection Benchmark
-    st.subheader("4. Synthetic Fault Benchmark — Detection (Held-Out `test_df`, n = 828 rows)")
+    # 2. Overall & Fault-Family Detection Performance (Synthetic Benchmark)
+    st.subheader("2. Synthetic Fault-Detection Performance (Held-Out `test_df`, n = 828 rows)")
     non_faulty_far = fd.get("non_faulty_channel_far", fd.get("healthy_far", 0.0))
     pure_ctrl_rate = fd.get("pure_healthy_cycle_alert_rate", 0.00103)
     render_kpi_grid(
         [
-            {"label": "Precision", "value": f"{fd['precision']:.4f}", "sub": "576 / 615 flagged"},
-            {"label": "Recall", "value": f"{fd['recall']:.4f}", "sub": "576 / 652 true faults"},
-            {"label": "Fault F1", "value": f"{fd['f1']:.4f}", "sub": "Synthetic benchmark"},
+            {"label": "Precision", "value": f"{fd['precision']:.4f}", "sub": "576 / 615 predicted faults"},
+            {"label": "Recall", "value": f"{fd['recall']:.4f}", "sub": "576 / 652 true injected faults"},
+            {"label": "Fault F1-Score", "value": f"{fd['f1']:.4f}", "sub": "Synthetic held-out benchmark"},
             {
                 "label": "Non-Faulty Ch. FAR",
                 "value": f"{non_faulty_far:.5f}",
@@ -118,10 +155,9 @@ def render_model_validation(system: dict[str, Any]) -> None:
         min_card_px=185,
     )
     st.caption(
-        f"Denominators: Precision = 576 / 615 predicted faults; Recall = 576 / 652 injected "
-        f"synthetic faults (76 FN); Non-faulty channel FAR = 39 / 10,940 uncorrupted channel "
-        f"observations across all 828 benchmark rows; Unperturbed control-cycle alert rate = "
-        f"{pure_ctrl_rate:.5f} (5 / 4,872)."
+        f"Exact populations: Precision = 576 / 615 predicted faults; Recall = 576 / 652 software-injected faults (76 FN); "
+        f"Non-faulty channel FAR = 39 / 10,940 uncorrupted channel observations; Unperturbed control-cycle alert rate = "
+        f"{pure_ctrl_rate:.5f} (5 / 4,872 out-of-sample)."
     )
 
     c_cm, c_fam = st.columns([1.0, 1.4])
@@ -141,9 +177,9 @@ def render_model_validation(system: dict[str, Any]) -> None:
     if "fault_family" in arts:
         st.dataframe(arts["fault_family"], use_container_width=True, hide_index=True)
 
-    # 5. Observed Unlabelled UCI Behaviour (strictly separated from synthetic benchmark!)
+    # 3. Observed Unlabelled UCI Behaviour
     if full_inf:
-        st.subheader("5. Observed Unlabelled Raw UCI Behaviour (No Native Sensor-Fault Labels)")
+        st.subheader("3. Observed Unlabelled Raw UCI Alert Rates (Not Verified FPR)")
         test_obs_rate = full_inf.get("observed_uci_alert_rate_heldout_test", 0.0)
         all_obs_rate = full_inf.get("observed_uci_alert_rate_all_2205_mixed_insample", 0.0)
         render_kpi_grid(
@@ -176,21 +212,14 @@ def render_model_validation(system: dict[str, Any]) -> None:
             ],
             min_card_px=195,
         )
-        st.info(
-            "In-sample & unlabelled notice: UCI ID 447 provides native equipment condition targets "
-            "only, not physical sensor-fault ground truth. The held-out test alert rate "
-            "(5 / 4,872 = 0.00103 across 348 cycles) is strictly out-of-sample; the 2,205-cycle "
-            "rate (13 / 30,870 = 0.00042) includes 1,857 (84.2%) train/val cycles used during "
-            "model fitting and threshold calibration."
-        )
 
-    # 6–7. Per-Sensor Performance & Split-Conformal Coverage
-    st.subheader("6–7. Per-Sensor Performance & Split-Conformal Coverage (Nominal Target = 90%)")
+    # 4. Per-Sensor Performance & Split-Conformal Uncertainty Coverage
+    st.subheader("4. Per-Sensor Performance & Split-Conformal Coverage (90% Nominal Target)")
     micro_c = summ.get("overall_micro_pooled_coverage")
     tp_c = summ.get("tp_only_micro_pooled_coverage")
     render_kpi_grid(
         [
-            {"label": "Nominal Target", "value": "0.9000", "sub": "alpha = 0.10"},
+            {"label": "Nominal Target", "value": "0.9000", "sub": "alpha = 0.10 (val calibrated)"},
             {
                 "label": "Macro Sensor Coverage",
                 "value": f"{summ['overall_mean_sensor_coverage']:.4f}",
@@ -203,12 +232,12 @@ def render_model_validation(system: dict[str, Any]) -> None:
                     if (micro_c is not None and tp_c is not None)
                     else "N/A"
                 ),
-                "sub": "All detected / TP-only",
+                "sub": "All detected (n=615) / TP-only (n=576)",
             },
             {
                 "label": "Undercovered (< 0.90)",
                 "value": f"{len(summ['undercovered_sensors'])} / 14",
-                "sub": "PS2, EPS1, FS2, TS2, VS1",
+                "sub": "Disclosed below & never test-tuned",
                 "tone": "warn" if summ["undercovered_sensors"] else "pass",
             },
         ],
@@ -216,8 +245,9 @@ def render_model_validation(system: dict[str, Any]) -> None:
     )
     if summ["undercovered_sensors"]:
         st.warning(
-            f"Undercovered sensors on test_df (all detected faults, n=615): "
-            f"{', '.join(summ['undercovered_sensors'])}"
+            f"Known per-sensor undercoverage on test_df (n=615 detected faults): "
+            f"{', '.join(summ['undercovered_sensors'])} — driven by small per-regime calibration cells "
+            "(38/42 cells with n_g < 20) and cross-group shift on VS1."
         )
 
     if "per_sensor" in arts:
@@ -225,62 +255,37 @@ def render_model_validation(system: dict[str, Any]) -> None:
         st.plotly_chart(plot_sensor_coverage_vs_target(ps_df), use_container_width=True)
         st.dataframe(ps_df, use_container_width=True, hide_index=True)
 
-    # 8. Exhaustive 16,384 sensor combination masks
+    # 5. Reconstruction Comparisons & Exhaustive Coverage Eligibility
+    if "baseline_comp" in arts:
+        st.subheader("5. Separated Reconstruction Comparisons (Parent-Cycle Cluster Bootstrap 95% CI)")
+        st.dataframe(arts["baseline_comp"], use_container_width=True, hide_index=True)
+        st.caption(
+            "On identical target masks, RA-EGCR achieves 0.0246 vs 0.0820 CrossSensorRidge (Detected TP, n=576, 0 FN; "
+            "95% CI [-0.0718, -0.0434]) and 0.0287 vs 0.0824 (Oracle-masked, n=652; 95% CI [-0.0683, -0.0408])."
+        )
+
     if cov16:
-        st.subheader("8. Exhaustive Sensor-Combination Eligibility (2^14 = 16,384 Masks)")
+        st.subheader("6. Exhaustive 16,384-Mask Eligibility Verification")
         render_kpi_grid(
             [
                 {"label": "Total Masks Tested", "value": f"{cov16['total_masks']:,}"},
-                {
-                    "label": "Eligible Combinations",
-                    "value": f"{cov16['total_eligible']:,}",
-                    "sub": ">= 8 sensors & >= 3 modalities",
-                    "tone": "pass",
-                },
-                {
-                    "label": "Ineligible (Abstained)",
-                    "value": f"{cov16['total_ineligible']:,}",
-                    "sub": "Honest coverage abstention",
-                    "tone": "info",
-                },
+                {"label": "Eligible (>=8 ch & >=3 mod)", "value": f"{cov16['total_eligible']:,}", "tone": "pass"},
+                {"label": "Ineligible (Abstained)", "value": f"{cov16['total_ineligible']:,}", "tone": "info"},
             ],
             min_card_px=200,
         )
-        by_sc = pd.DataFrame(
-            [{"n_sensors": int(k), **v} for k, v in cov16["by_sensor_count"].items()]
-        )
+        by_sc = pd.DataFrame([{"n_sensors": int(k), **v} for k, v in cov16["by_sensor_count"].items()])
         st.dataframe(by_sc, use_container_width=True, hide_index=True)
 
-    # 9. Baseline comparisons (Parent-Cycle Cluster Bootstrap)
-    if "baseline_comp" in arts:
-        st.subheader("9. Reconstruction Baseline Comparisons (Parent-Cycle Cluster Bootstrap 95% CI)")
-        st.dataframe(arts["baseline_comp"], use_container_width=True, hide_index=True)
-        st.caption(
-            "Historical correction note: An invalidated P34 evaluation included 76 un-reconstructed "
-            "False Negatives as raw corrupted pass-throughs for RA-EGCR (0.0603) while actively "
-            "reconstructing them for CrossSensorRidge (0.0679). On identical masks and samples, "
-            "RA-EGCR achieves 0.0246 vs 0.0820 (Detected TP, n=576) and 0.0287 vs 0.0824 "
-            "(Oracle-masked, n=652), both statistically significant under parent-cycle and "
-            "regime-group cluster bootstrap."
-        )
-
-    # 10. Runtime & memory
+    # 7. Runtime & Memory Profile
     if rt:
-        st.subheader("10. Runtime & Memory Profile")
+        st.subheader("7. CPU Runtime & Memory Measurements")
         rss = rt.get("process_working_set_mb")
         render_kpi_grid(
             [
                 {"label": "Warm System Load", "value": f"{rt['warm_system_load_sec']:.3f} s"},
-                {
-                    "label": "14-File UCI Scan",
-                    "value": f"{rt['full_14ch_uci_ingestion_and_profiling_sec']:.2f} s",
-                    "sub": "95.92M raw samples",
-                },
-                {
-                    "label": "2,205-Cycle Inference",
-                    "value": f"{rt['full_2205_inference_with_provenance_sec']:.2f} s",
-                    "sub": "With full provenance",
-                },
+                {"label": "14-File UCI Scan", "value": f"{rt['full_14ch_uci_ingestion_and_profiling_sec']:.2f} s", "sub": "95.92M raw samples"},
+                {"label": "2,205-Cycle Inference", "value": f"{rt['full_2205_inference_with_provenance_sec']:.2f} s", "sub": "Vectorized P35: 0.998 s (0.453 ms/cyc)"},
                 {
                     "label": "Process RSS / Peak Trace",
                     "value": (
@@ -293,22 +298,16 @@ def render_model_validation(system: dict[str, Any]) -> None:
             min_card_px=195,
         )
 
-    # 11. Known limitations
-    st.subheader("11. Documented Scientific Limitations")
+    # 8. Methodology & Limitations
+    st.subheader("8. Methodology & Documented Scientific Limitations")
     st.markdown(
         f'<div class="veyra-muted-box">'
-        f'{status_pill("HONEST REPORTING", "info")}'
+        f'{status_pill("SCIENTIFIC INTEGRITY DISCLOSURE", "info")}'
         "<ul>"
-        "<li><b>Synthetic sensor-fault ground truth:</b> UCI ID 447 contains native equipment "
-        "condition labels only; all sensor-fault evaluation labels (and external Paderborn-schema "
-        "adapter checks) use controlled synthetic perturbations.</li>"
-        "<li><b>Uncalibrated anomaly & reliability scores:</b> Detector anomaly scores and "
-        "dynamic reliability weights are internal scores in [0, 1], not calibrated probabilities.</li>"
-        "<li><b>Per-sensor conformal undercoverage:</b> VS1 (0.6667, affected by 8 FPs vs TP-only "
-        "0.8571), EPS1 (0.8409), TS2 (0.8571), FS2 (0.8689), and PS2 (0.8824) fall below the "
-        "0.90 nominal target on held-out test_df.</li>"
-        "<li><b>Low-recall fault families:</b> Frozen (0.5596) and clipping (0.5575) remain "
-        "challenging on channels with naturally narrow operating variance.</li>"
+        "<li><b>Synthetic sensor-fault ground truth:</b> UCI ID 447 provides native equipment condition labels only; all labelled sensor-fault precision, recall, MAE, and coverage metrics evaluate controlled software-injected perturbations.</li>"
+        "<li><b>Uncalibrated detector &amp; reliability scores:</b> Tree anomaly scores and heuristic reliability weights lie in [0, 1] and are not calibrated probabilities.</li>"
+        "<li><b>Per-sensor conformal undercoverage:</b> VS1 (0.6667), EPS1 (0.8409), TS2 (0.8571), FS2 (0.8689), and PS2 (0.8824) remain below 0.90 on test_df and remain intentionally untuned on test data.</li>"
+        "<li><b>Lower-recall fault patterns:</b> Frozen (0.5596) and clipping (0.5575) test recall remain lower on narrow-variance channels, and PS4 is natively zero-variance on 1,238/2,205 cycles.</li>"
         "</ul></div>",
         unsafe_allow_html=True,
     )

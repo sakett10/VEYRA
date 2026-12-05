@@ -1,4 +1,4 @@
-"""Dashboard smoke & 6-section AppTest runtime verification (T021 / P34 Redesign)."""
+"""Dashboard smoke & 5-section Workstation AppTest runtime verification (T021 / Competition UX)."""
 
 from __future__ import annotations
 
@@ -18,17 +18,16 @@ def test_dashboard_apptest_renders_and_interacts_without_errors() -> None:
     assert not at.exception, f"Startup exception: {at.exception}"
     assert not at.error, f"Startup error banner: {at.error}"
 
-    # 1. Opens on Workspace with 6-item navigation
+    # 1. Opens on Overview with 5-item workstation navigation
     nav = at.sidebar.radio[0]
     assert list(nav.options) == [
-        "Workspace",
-        "Dataset inspection",
-        "Analysis results",
-        "Model validation",
-        "Demonstration lab",
-        "Documentation",
+        "Overview",
+        "Sensor Intelligence",
+        "Recovery Studio",
+        "Model Validation",
+        "Evidence & Audit",
     ]
-    assert nav.value == "Workspace"
+    assert nav.value == "Overview"
 
     # 2. Load UCI sample dataset -> Analyse Dataset
     btn_uci = [b for b in at.button if b.key == "btn_load_uci"][0]
@@ -42,16 +41,16 @@ def test_dashboard_apptest_renders_and_interacts_without_errors() -> None:
     assert not at.error
     assert "veyra_analysis" in at.session_state
 
-    # 3. Switch to Dataset inspection, Analysis results, Model validation, Documentation
-    for page in ("Dataset inspection", "Analysis results", "Model validation", "Documentation"):
+    # 3. Switch across Sensor Intelligence, Model Validation, and Evidence & Audit
+    for page in ("Sensor Intelligence", "Model Validation", "Evidence & Audit"):
         at.sidebar.radio[0].set_value(page).run(timeout=60)
         assert not at.exception, f"{page} exception: {at.exception}"
         assert not at.error, f"{page} error: {at.error}"
 
-    # 4. Switch to Demonstration lab & test Guided Demo Next/Restart
-    at.sidebar.radio[0].set_value("Demonstration lab").run(timeout=60)
-    assert not at.exception, f"Demonstration lab exception: {at.exception}"
-    assert not at.error, f"Demonstration lab error: {at.error}"
+    # 4. Switch to Recovery Studio & test Guided Demo Next/Restart
+    at.sidebar.radio[0].set_value("Recovery Studio").run(timeout=60)
+    assert not at.exception, f"Recovery Studio exception: {at.exception}"
+    assert not at.error, f"Recovery Studio error: {at.error}"
 
     btn_next = [b for b in at.button if b.key == "demo_next"][0]
     btn_next.click().run(timeout=60)

@@ -31,7 +31,7 @@ from veyra.product import (
     ingest_uploaded_files,
 )
 from veyra.product.eligibility import assess_coverage_eligibility
-from veyra.ra_egcr import RAEGCRPipeline
+from veyra.ra_egcr import RAEGCRPipeline, SequentialRecoveryMonitor
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS_DIR = ROOT / "experiments" / "results"
@@ -321,6 +321,27 @@ def guard_export_freshness(
         )
 
 
+def get_execution_state(
+    state_store: MutableMapping[str, Any] | None = None,
+    staged: dict[str, Any] | None = None,
+    analysis: dict[str, Any] | None = None,
+) -> str:
+    """Return explicit Phase 4 execution state: Ready | Running | Completed | Rejected | Failed."""
+    store: MutableMapping[str, Any] = st.session_state if state_store is None else state_store
+    if store.get("veyra_analysis_error"):
+        return "Failed"
+    explicit = store.get("veyra_exec_state")
+    if explicit == "Running":
+        return "Running"
+    st_obj = store.get("veyra_staged") if staged is None else staged
+    an_obj = store.get("veyra_analysis") if analysis is None else analysis
+    if an_obj and is_analysis_current(st_obj, an_obj):
+        if an_obj.get("insufficient_coverage"):
+            return "Rejected"
+        return "Completed"
+    return "Ready"
+
+
 def invalidate_stale_analysis(
     state_store: MutableMapping[str, Any],
     current_source_signature: str | None,
@@ -337,6 +358,7 @@ def invalidate_stale_analysis(
     prev_sig = existing.get("source_signature")
     if current_source_signature is None or str(prev_sig) != str(current_source_signature):
         state_store.pop("veyra_analysis", None)
+        state_store["veyra_exec_state"] = "Ready"
         state_store["veyra_analysis_invalidated_reason"] = reason
         return True
     return False
@@ -363,6 +385,7 @@ def run_analysis_into_state(
     store: MutableMapping[str, Any] = st.session_state if state_store is None else state_store
     store.pop("veyra_analysis_error", None)
     store.pop("veyra_analysis_invalidated_reason", None)
+    store["veyra_exec_state"] = "Running"
 
     def _emit(stage: str, detail: str, cur: int, tot: int) -> None:
         if progress_callback is not None:
@@ -381,6 +404,7 @@ def run_analysis_into_state(
         cached_payload = dict(analysis_cache[source_signature])
         cached_payload["cache_hit"] = True
         store["veyra_analysis"] = cached_payload
+        store["veyra_exec_state"] = "Rejected" if cached_payload.get("insufficient_coverage") else "Completed"
         _emit("CACHED", "Reused valid cached analysis for current configuration", 5, 5)
         return cached_payload
 
@@ -424,6 +448,7 @@ def run_analysis_into_state(
                     "invalid_sensors": invalid_sensors or [],
                 }
                 store["veyra_analysis"] = payload
+                store["veyra_exec_state"] = "Rejected"
                 if source_signature is not None:
                     analysis_cache[source_signature] = payload
                     analysis_cache.move_to_end(source_signature)
@@ -437,13 +462,26 @@ def run_analysis_into_state(
             2,
             5,
         )
-        res = system["ra_egcr"].run(feature_df, include_provenance=True)
+        recovery_trace: pd.DataFrame | None = None
+        if len(feature_df) > 1 and hasattr(system["ra_egcr"], "run_sequence"):
+            res, recovery_trace = system["ra_egcr"].run_sequence(
+                feature_df, monitor=SequentialRecoveryMonitor(required_clean_cycles=3)
+            )
+        else:
+            res = system["ra_egcr"].run(feature_df, include_provenance=True)
+
+        rec_states_0 = (
+            {str(k): str(v) for k, v in res.recovery_states.iloc[0].to_dict().items()}
+            if getattr(res, "recovery_states", None) is not None
+            else None
+        )
 
         _emit("EXPLANATIONS", "Building per-sensor evidence states and explanations...", 3, 5)
         exps = build_sensor_explanations(
             feature_df,
             res,
             row_pos=0,
+            recovery_states=rec_states_0,
             uploaded_sensors=uploaded_sensors,
             invalid_sensors=invalid_sensors,
         )
@@ -483,12 +521,14 @@ def run_analysis_into_state(
             "res": res,
             "exps": exps,
             "jr_df": jr_df,
+            "recovery_trace": recovery_trace,
             "uploaded_sensors": uploaded_sensors
             if uploaded_sensors is not None
             else list(PHYSICAL_CHANNELS),
             "invalid_sensors": invalid_sensors or [],
         }
         store["veyra_analysis"] = payload
+        store["veyra_exec_state"] = "Completed"
         if source_signature is not None:
             analysis_cache[source_signature] = payload
             analysis_cache.move_to_end(source_signature)
@@ -498,6 +538,7 @@ def run_analysis_into_state(
 
     except KeyboardInterrupt:
         store.pop("veyra_analysis", None)
+        store["veyra_exec_state"] = "Failed"
         store["veyra_analysis_error"] = {
             "status": "CANCELLED",
             "message": "Analysis was cancelled before completion. Your staged dataset was preserved.",
@@ -508,6 +549,7 @@ def run_analysis_into_state(
     except Exception as exc:
         # Preserve veyra_staged untouched so user can adjust configuration or retry safely
         store.pop("veyra_analysis", None)
+        store["veyra_exec_state"] = "Failed"
         store["veyra_analysis_error"] = {
             "status": "FAILED",
             "message": f"Analysis failed: {type(exc).__name__}: {exc}",

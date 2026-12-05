@@ -1,0 +1,214 @@
+{
+  "status": "FAIL",
+  "generated_at_utc": "2026-12-04T18:49:16.619Z",
+  "url": "http://127.0.0.1:8501",
+  "browser": "Chrome/158.0.8127.89",
+  "total_checks": 21,
+  "passed_checks": 18,
+  "failed_checks": [
+    "dark_navy_theme_active",
+    "sensor_intelligence_14ch_and_selection",
+    "recovery_studio_9steps_verified"
+  ],
+  "checks": {
+    "app_loaded_dark_workstation": true,
+    "dark_navy_theme_active": false,
+    "export_before_analysis_blocked": true,
+    "failure_empty_csv_handled": true,
+    "failure_missing_columns_handled": true,
+    "failure_binary_32_without_schema_handled": true,
+    "failure_invalid_numeric_handled": true,
+    "ps5_upload_verified": true,
+    "external_csv_column_mapping_verified": true,
+    "duplicate_mapping_rejected": true,
+    "external_csv_analysis_completed": true,
+    "stale_analysis_invalidated_and_exports_blocked": true,
+    "rerun_after_config_change_verified": true,
+    "sensor_intelligence_14ch_and_selection": false,
+    "recovery_studio_9steps_verified": false,
+    "recovery_studio_step3_walkthrough_verified": true,
+    "model_validation_verified": true,
+    "evidence_audit_and_downloads_verified": true,
+    "all_5_viewports_clean": true,
+    "zero_console_errors": true,
+    "zero_uncaught_exceptions": true
+  },
+  "details": {
+    "initial_bg_color": "rgb(11, 16, 27)",
+    "siScroll": {
+      "tag": "MAIN",
+      "testid": "stMain",
+      "scrollTop": 720,
+      "scrollHeight": 1936,
+      "clientHeight": 768
+    },
+    "eaScroll1": {
+      "tag": "MAIN",
+      "testid": "stMain",
+      "scrollTop": 0,
+      "scrollHeight": 3347,
+      "clientHeight": 768
+    }
+  },
+  "viewport_checks": {
+    "1600x1000": {
+      "pass": true,
+      "screenshot": "13_viewport_1600x1000.png",
+      "viewport": {
+        "width": 1600,
+        "height": 1000
+      },
+      "bgColor": "rgb(11, 16, 27)",
+      "headerOverlap": false,
+      "docOverflow": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": []
+    },
+    "1366x768": {
+      "pass": true,
+      "screenshot": "14_viewport_1366x768.png",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "bgColor": "rgb(11, 16, 27)",
+      "headerOverlap": false,
+      "docOverflow": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": []
+    },
+    "1024x768": {
+      "pass": true,
+      "screenshot": "15_viewport_1024x768.png",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "bgColor": "rgb(11, 16, 27)",
+      "headerOverlap": false,
+      "docOverflow": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": []
+    },
+    "768x1024": {
+      "pass": true,
+      "screenshot": "16_viewport_768x1024.png",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "bgColor": "rgb(11, 16, 27)",
+      "headerOverlap": false,
+      "docOverflow": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": []
+    },
+    "390x844": {
+      "pass": true,
+      "screenshot": "17_viewport_390x844.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bgColor": "rgb(11, 16, 27)",
+      "headerOverlap": false,
+      "docOverflow": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": []
+    }
+  },
+  "screenshots_captured": [
+    {
+      "file": "01_overview_initial_dark.png",
+      "bytes": 121850,
+      "captured_at_utc": "2026-12-04T18:47:02.630Z"
+    },
+    {
+      "file": "02_overview_ps5_abstained.png",
+      "bytes": 121198,
+      "captured_at_utc": "2026-12-04T18:47:48.363Z"
+    },
+    {
+      "file": "03_stale_analysis_blocked.png",
+      "bytes": 47560,
+      "captured_at_utc": "2026-12-04T18:48:01.228Z"
+    },
+    {
+      "file": "04_overview_uci_complete.png",
+      "bytes": 151721,
+      "captured_at_utc": "2026-12-04T18:48:06.593Z"
+    },
+    {
+      "file": "05_sensor_intelligence_top.png",
+      "bytes": 120073,
+      "captured_at_utc": "2026-12-04T18:48:29.415Z"
+    },
+    {
+      "file": "06_sensor_intelligence_deepdive.png",
+      "bytes": 96990,
+      "captured_at_utc": "2026-12-04T18:48:30.309Z"
+    },
+    {
+      "file": "07_recovery_studio_steps1to6.png",
+      "bytes": 125213,
+      "captured_at_utc": "2026-12-04T18:48:53.104Z"
+    },
+    {
+      "file": "08_recovery_studio_gate_uncertainty.png",
+      "bytes": 146392,
+      "captured_at_utc": "2026-12-04T18:48:54.003Z"
+    },
+    {
+      "file": "09_recovery_studio_step9_walkthrough.png",
+      "bytes": 123618,
+      "captured_at_utc": "2026-12-04T18:49:00.279Z"
+    },
+    {
+      "file": "10_model_validation_top.png",
+      "bytes": 141161,
+      "captured_at_utc": "2026-12-04T18:49:03.209Z"
+    },
+    {
+      "file": "11_evidence_audit_timeline.png",
+      "bytes": 135590,
+      "captured_at_utc": "2026-12-04T18:49:05.800Z"
+    },
+    {
+      "file": "12_evidence_audit_exports.png",
+      "bytes": 118037,
+      "captured_at_utc": "2026-12-04T18:49:06.699Z"
+    },
+    {
+      "file": "13_viewport_1600x1000.png",
+      "bytes": 146727,
+      "captured_at_utc": "2026-12-04T18:49:10.772Z"
+    },
+    {
+      "file": "14_viewport_1366x768.png",
+      "bytes": 117008,
+      "captured_at_utc": "2026-12-04T18:49:12.234Z"
+    },
+    {
+      "file": "15_viewport_1024x768.png",
+      "bytes": 117398,
+      "captured_at_utc": "2026-12-04T18:49:13.690Z"
+    },
+    {
+      "file": "16_viewport_768x1024.png",
+      "bytes": 125541,
+      "captured_at_utc": "2026-12-04T18:49:15.159Z"
+    },
+    {
+      "file": "17_viewport_390x844.png",
+      "bytes": 73148,
+      "captured_at_utc": "2026-12-04T18:49:16.618Z"
+    }
+  ],
+  "console_errors": [],
+  "uncaught_exceptions": []
+}

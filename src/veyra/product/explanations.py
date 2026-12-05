@@ -69,6 +69,8 @@ class SensorExplanationRecord:
     model_version: str
     calibration_version: str
     evidence_state: str = ""
+    gate_decision: str = ""
+    value_lifecycle: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -279,6 +281,8 @@ def build_sensor_explanations(
                     model_version=model_version,
                     calibration_version=calibration_version,
                     evidence_state=str(SensorEvidenceState.PRESENT_BUT_INVALID),
+                    gate_decision="INVALID_INPUT",
+                    value_lifecycle="UNAVAILABLE",
                 )
             )
             continue
@@ -311,6 +315,8 @@ def build_sensor_explanations(
                     model_version=model_version,
                     calibration_version=calibration_version,
                     evidence_state=str(SensorEvidenceState.MISSING_FROM_UPLOAD),
+                    gate_decision="NOT_UPLOADED",
+                    value_lifecycle="UNAVAILABLE",
                 )
             )
             continue
@@ -342,6 +348,17 @@ def build_sensor_explanations(
         ev_state = str(ev_enum)
 
         if not is_faulty:
+            hold_iv = (
+                getattr(result, "holdover_uncertainty_intervals", {}).get(ch, {}).get(row_idx)
+            )
+            rec_avail_hold = False
+            rec_val_hold: float | None = None
+            lo_h: float | None = None
+            hi_h: float | None = None
+            w_h: float | None = None
+            rec_method_hold = "NONE_UNAVAILABLE" if orig_val is None else "DIRECT_OBSERVATION"
+            val_lifecycle_hold = "UNAVAILABLE" if orig_val is None else "OBSERVED"
+
             if orig_val is None:
                 status = str(SensorDisplayStatus.MISSING)
                 hyp = "Missing measurement (unflagged by ML detector)"
@@ -350,18 +367,67 @@ def build_sensor_explanations(
                     f"by the detector mask; system reports INSUFFICIENT_EVIDENCE."
                 )
                 abst_reason = "Unflagged missing observation"
-            elif ev_enum == SensorEvidenceState.PRESENT_AND_QUARANTINED:
-                status = str(SensorDisplayStatus.QUARANTINED)
-                hyp = (
-                    f"Sequential quarantine holdover (state={rec_state}, "
-                    f"detector score={p_fault:.3f} < threshold={det_thresh:.3f})"
-                )
-                just = (
-                    f"{ch} ({mod}) observed at {orig_val:.3f} {unit} is below single-cycle fault "
-                    f"threshold ({det_thresh:.3f}), but remains in {rec_state} pending sequential "
-                    f"recovery validation (reliability score={rel:.3f}, regime={reg_id})."
-                )
-                abst_reason = None
+            elif ev_enum in (
+                SensorEvidenceState.PRESENT_AND_QUARANTINED,
+                SensorEvidenceState.PRESENT_AND_DEGRADED,
+                SensorEvidenceState.PRESENT_AND_SUSPECT,
+            ) and (
+                rec_state in ("QUARANTINED", "MISSING", "RECOVERING")
+                or dec_state == str(DecisionState.SENSOR_RECOVERY_PENDING)
+            ):
+                if gate_dec == "REJECT":
+                    status = str(SensorDisplayStatus.QUARANTINED)
+                    rec_method_hold = "NONE_REJECTED"
+                    val_lifecycle_hold = "REJECTED"
+                    abst_reason = f"Holdover reconstruction rejected by EvidenceGate (state={rec_state})"
+                elif hold_iv is not None:
+                    raw_h = float(result.gated_reconstructed_means.loc[row_idx, ch])
+                    if np.isfinite(raw_h):
+                        rec_avail_hold = True
+                        rec_val_hold = raw_h
+                        lo_h = float(hold_iv["lower"])
+                        hi_h = float(hold_iv["upper"])
+                        w_h = float(hold_iv["width"])
+                        rec_method_hold = "RA_EGCR_MultiPathway_Holdover"
+                        val_lifecycle_hold = "RECONSTRUCTED"
+                    abst_reason = None
+                else:
+                    abst_reason = None
+
+                if ev_enum == SensorEvidenceState.PRESENT_AND_QUARANTINED:
+                    status = str(SensorDisplayStatus.QUARANTINED)
+                    hyp = (
+                        f"Sequential quarantine holdover (state={rec_state}, "
+                        f"detector score={p_fault:.3f} < threshold={det_thresh:.3f})"
+                    )
+                    just = (
+                        f"{ch} ({mod}) observed at {orig_val:.3f} {unit} is below single-cycle fault "
+                        f"threshold ({det_thresh:.3f}), but remains in {rec_state} pending sequential "
+                        f"recovery validation (reliability score={rel:.3f}, regime={reg_id})."
+                    )
+                elif ev_enum == SensorEvidenceState.PRESENT_AND_DEGRADED:
+                    status = str(SensorDisplayStatus.DEGRADED)
+                    hyp = (
+                        f"Sequential degraded trust holdover (detector score={p_fault:.3f}, "
+                        f"threshold={det_thresh:.3f})"
+                    )
+                    just = (
+                        f"{ch} ({mod}) observed at {orig_val:.3f} {unit} remains in sequential "
+                        f"DEGRADED trust state until dwell validation completes "
+                        f"(detector score={p_fault:.3f}, reliability score={rel:.3f}, regime={reg_id})."
+                    )
+                else:
+                    status = str(SensorDisplayStatus.OBSERVED)
+                    hyp = (
+                        f"Recovery probation pending dwell validation "
+                        f"(detector score={p_fault:.3f} < threshold={det_thresh:.3f})"
+                    )
+                    just = (
+                        f"{ch} ({mod}) observed at {orig_val:.3f} {unit} agrees with single-cycle "
+                        f"bounds (detector score={p_fault:.3f} < threshold={det_thresh:.3f}), "
+                        f"but sequential recovery dwell validation is pending (PRESENT_AND_SUSPECT, "
+                        f"reliability score={rel:.3f}, regime={reg_id})."
+                    )
             elif ev_enum == SensorEvidenceState.PRESENT_AND_DEGRADED:
                 status = str(SensorDisplayStatus.DEGRADED)
                 hyp = (
@@ -376,31 +442,17 @@ def build_sensor_explanations(
                 abst_reason = None
             elif ev_enum == SensorEvidenceState.PRESENT_AND_SUSPECT:
                 status = str(SensorDisplayStatus.OBSERVED)
-                if rec_state == "RECOVERING" or dec_state == str(
-                    DecisionState.SENSOR_RECOVERY_PENDING
-                ):
-                    hyp = (
-                        f"Recovery probation pending dwell validation "
-                        f"(detector score={p_fault:.3f} < threshold={det_thresh:.3f})"
-                    )
-                    just = (
-                        f"{ch} ({mod}) observed at {orig_val:.3f} {unit} agrees with single-cycle "
-                        f"bounds (detector score={p_fault:.3f} < threshold={det_thresh:.3f}), "
-                        f"but sequential recovery dwell validation is pending (PRESENT_AND_SUSPECT, "
-                        f"reliability score={rel:.3f}, regime={reg_id})."
-                    )
-                else:
-                    hyp = (
-                        f"Suspect signal: elevated anomaly score "
-                        f"(score={p_fault:.3f} in [{suspect_thresh:.3f}, {det_thresh:.3f}))"
-                    )
-                    just = (
-                        f"{ch} ({mod}) observed at {orig_val:.3f} {unit} exhibits an elevated "
-                        f"anomaly score (detector score={p_fault:.3f} >= suspect boundary "
-                        f"{suspect_thresh:.3f}, below fault threshold {det_thresh:.3f}); retained "
-                        f"as direct observation under heightened monitoring "
-                        f"(reliability score={rel:.3f}, regime={reg_id})."
-                    )
+                hyp = (
+                    f"Suspect signal: elevated anomaly score "
+                    f"(score={p_fault:.3f} in [{suspect_thresh:.3f}, {det_thresh:.3f}))"
+                )
+                just = (
+                    f"{ch} ({mod}) observed at {orig_val:.3f} {unit} exhibits an elevated "
+                    f"anomaly score (detector score={p_fault:.3f} >= suspect boundary "
+                    f"{suspect_thresh:.3f}, below fault threshold {det_thresh:.3f}); retained "
+                    f"as direct observation under heightened monitoring "
+                    f"(reliability score={rel:.3f}, regime={reg_id})."
+                )
                 abst_reason = None
             else:
                 status = str(SensorDisplayStatus.OBSERVED)
@@ -423,19 +475,21 @@ def build_sensor_explanations(
                     reliability_estimate=rel,
                     supporting_evidence=[f"{len(supp_peers)} consistent peers across {supp_mods}"],
                     conflicting_evidence=[],
-                    reconstruction_available=False,
-                    reconstructed_value=None,
-                    uncertainty_lower=None,
-                    uncertainty_upper=None,
-                    uncertainty_width=None,
+                    reconstruction_available=rec_avail_hold,
+                    reconstructed_value=rec_val_hold,
+                    uncertainty_lower=lo_h,
+                    uncertainty_upper=hi_h,
+                    uncertainty_width=w_h,
                     decision_state=dec_state,
                     recovery_state=rec_state,
                     justification=just,
-                    reconstruction_method="DIRECT_OBSERVATION",
+                    reconstruction_method=rec_method_hold,
                     abstention_reason=abst_reason,
                     model_version=model_version,
                     calibration_version=calibration_version,
                     evidence_state=ev_state,
+                    gate_decision=gate_dec,
+                    value_lifecycle=val_lifecycle_hold,
                 )
             )
             continue
@@ -461,12 +515,23 @@ def build_sensor_explanations(
             )
         )
         conflicts = [f"Faulty/unavailable channels: {[c for c in faulty_all if c != ch]}"]
+        is_singleton = ch in ("EPS1", "VS1")
+        if is_singleton:
+            conflicts.append(
+                "Singleton modality (0 same-modality peers; cross-modal inference without same-modality redundancy)"
+            )
         if disc > 2.0:
             conflicts.append(f"Primary vs. cross-modal pathway discrepancy={disc:.2f} half-widths")
         if sparse_fb:
             conflicts.append(f"Sparse calibration cell for regime={reg_id} (conservative fallback)")
         if reg_unc:
             conflicts.append("Operating regime prediction uncertain (max_prob < 0.70)")
+
+        singleton_note = (
+            " Note: singleton modality with 0 same-modality peers (cross-modal evidence only)."
+            if is_singleton
+            else ""
+        )
 
         if gate_dec == "REJECT":
             status = (
@@ -484,7 +549,8 @@ def build_sensor_explanations(
             )
             just = (
                 f"{ch} ({mod}) was classified as {status} because {abst_reason}. "
-                f"Inferred value was withheld (never silently imputed)."
+                f"Inferred value and uncertainty interval were withheld (never silently imputed)."
+                f"{singleton_note}"
             )
         elif gate_dec == "DEGRADED":
             status = str(SensorDisplayStatus.DEGRADED)
@@ -505,6 +571,7 @@ def build_sensor_explanations(
                 f"(detector score={p_fault:.3f} >= threshold={det_thresh:.3f}). "
                 f"Reconstruction ({rec_val:.3f} {unit}, 90% interval [{lo:.3f}, {hi:.3f}]) "
                 f"was ACCEPTED using {len(supp_peers)} supporting sensors across {supp_mods}."
+                f"{singleton_note}"
             )
 
         records.append(
@@ -522,17 +589,21 @@ def build_sensor_explanations(
                 conflicting_evidence=conflicts,
                 reconstruction_available=rec_avail,
                 reconstructed_value=rec_val,
-                uncertainty_lower=lo,
-                uncertainty_upper=hi,
-                uncertainty_width=w,
+                uncertainty_lower=lo if rec_avail else None,
+                uncertainty_upper=hi if rec_avail else None,
+                uncertainty_width=w if rec_avail else None,
                 decision_state=dec_state,
                 recovery_state=rec_state,
                 justification=just,
-                reconstruction_method="RA_EGCR_MultiPathway",
+                reconstruction_method=(
+                    "NONE_REJECTED" if gate_dec == "REJECT" else "RA_EGCR_MultiPathway"
+                ),
                 abstention_reason=abst_reason,
                 model_version=model_version,
                 calibration_version=calibration_version,
                 evidence_state=ev_state,
+                gate_decision=gate_dec,
+                value_lifecycle=("REJECTED" if gate_dec == "REJECT" else "RECONSTRUCTED"),
             )
         )
     return records
@@ -587,6 +658,8 @@ def build_insufficient_coverage_assessment(
                     model_version=model_version,
                     calibration_version=calibration_version,
                     evidence_state=str(SensorEvidenceState.PRESENT_BUT_INVALID),
+                    gate_decision="INVALID_INPUT",
+                    value_lifecycle="UNAVAILABLE",
                 )
             )
         elif ch in uploaded_set:
@@ -626,6 +699,8 @@ def build_insufficient_coverage_assessment(
                     model_version=model_version,
                     calibration_version=calibration_version,
                     evidence_state=str(SensorEvidenceState.INSUFFICIENT_EVIDENCE),
+                    gate_decision="SYSTEM_ABSTAINED",
+                    value_lifecycle=("OBSERVED" if orig_val is not None else "UNAVAILABLE"),
                 )
             )
         else:
@@ -656,6 +731,8 @@ def build_insufficient_coverage_assessment(
                     model_version=model_version,
                     calibration_version=calibration_version,
                     evidence_state=str(SensorEvidenceState.MISSING_FROM_UPLOAD),
+                    gate_decision="NOT_UPLOADED",
+                    value_lifecycle="UNAVAILABLE",
                 )
             )
 

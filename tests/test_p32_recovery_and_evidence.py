@@ -58,7 +58,7 @@ def test_p32_complete_14ch_uci_and_ps4_zero_variance_preserved() -> None:
     assert res.n_non_finite_values == 0
     assert len(res.missing_sensors) == 0
     assert "CE" in res.excluded_virtual_channels
-    assert res.feature_df.shape == (2205, 98)
+    assert res.feature_df.shape == (2205, 154)
     # PS4 has legitimate zero-variance cycles where std == 0.0 and must remain finite
     assert res.feature_df["PS4_std"].notna().all()
     assert int((res.feature_df["PS4_std"] == 0.0).sum()) == 1238

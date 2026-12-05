@@ -8,6 +8,7 @@ import pandas as pd
 
 from veyra.data.constants import PHYSICAL_CHANNELS
 from veyra.data.ingestion import CYCLE_FEATURE_SUFFIXES, EXCLUDED_VIRTUAL_CHANNELS
+from veyra.experimental.missingness_features import MISSINGNESS_FEATURE_NAMES
 
 TIMESTAMP_ALIASES = (
     "timestamp",
@@ -22,10 +23,14 @@ TIMESTAMP_ALIASES = (
     "t",
 )
 
-# Canonical 98-feature column names expected by RAEGCRPipeline
+# Canonical 98-feature statistical columns (retained as prefix of 154-feature schema)
 EXPECTED_98_FEATURE_COLS: list[str] = [
     f"{ch}_{suf}" for ch in PHYSICAL_CHANNELS for suf in CYCLE_FEATURE_SUFFIXES
 ]
+EXPECTED_56_MISSINGNESS_COLS: list[str] = [
+    f"{ch}_{m}" for ch in PHYSICAL_CHANNELS for m in MISSINGNESS_FEATURE_NAMES
+]
+EXPECTED_154_FEATURE_COLS: list[str] = EXPECTED_98_FEATURE_COLS + EXPECTED_56_MISSINGNESS_COLS
 
 _SENSOR_ALIAS_PATTERNS: dict[str, tuple[str, ...]] = {
     "PS1": ("ps1", "ps_1", "pressure1", "pressure_1", "p1"),
@@ -46,9 +51,15 @@ _SENSOR_ALIAS_PATTERNS: dict[str, tuple[str, ...]] = {
 
 
 def is_preprocessed_98_feature_df(df: pd.DataFrame) -> bool:
-    """Return True if ``df`` already contains all 98 VEYRA cycle-summary feature columns."""
+    """Return True if ``df`` contains all 98 VEYRA cycle-summary statistical columns."""
     cols = set(df.columns)
     return all(c in cols for c in EXPECTED_98_FEATURE_COLS)
+
+
+def is_preprocessed_154_feature_df(df: pd.DataFrame) -> bool:
+    """Return True if ``df`` contains all 98 stats + 56 sample-level missingness columns."""
+    cols = set(df.columns)
+    return all(c in cols for c in EXPECTED_154_FEATURE_COLS)
 
 
 def detect_timestamp_column(df: pd.DataFrame, explicit_col: str | None = None) -> str | None:

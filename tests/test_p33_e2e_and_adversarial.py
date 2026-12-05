@@ -32,7 +32,7 @@ def test_p33_full_14ch_uci_end_to_end_to_exports() -> None:
     assert ing.valid
     assert ing.coverage_status == "COMPLETE"
     assert ing.n_non_finite_values == 0
-    assert ing.feature_df.shape == (2205, 98)
+    assert ing.feature_df.shape == (2205, 154)
 
     sub = ing.feature_df.iloc[:3].copy()
     ra_res = sys_obj["ra_egcr"].run(sub, include_provenance=True)

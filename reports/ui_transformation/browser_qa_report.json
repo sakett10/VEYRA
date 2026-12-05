@@ -1,0 +1,193 @@
+{
+  "timestamp": "2026-12-05T06:09:50.427Z",
+  "appUrl": "http://127.0.0.1:8501",
+  "totalChecks": 10,
+  "passedChecks": 10,
+  "checks": [
+    {
+      "name": "overview_dark_theme",
+      "ok": true,
+      "detail": "bgColor=rgb(11, 16, 27)"
+    },
+    {
+      "name": "overview_after_completed_run",
+      "ok": true,
+      "detail": "Overview loads UCI sample, executes RA-EGCR, displays COMPLETED state and provenance breakdown"
+    },
+    {
+      "name": "sensor_intelligence_modality_and_inspection",
+      "ok": true,
+      "detail": "Overview jump -> Grouped 14-sensor matrix + Pressure filter + 10-point inspection"
+    },
+    {
+      "name": "recovery_studio_completed",
+      "ok": true,
+      "detail": "Recovery Studio Deterministic 3-min demo Step 3 completed STEP A-E"
+    },
+    {
+      "name": "recovery_studio_evidence_gate_reject",
+      "ok": true,
+      "detail": "Severe Multi-Sensor Outage triggered EVIDENCE GATE: REJECT & STATE: REJECTED"
+    },
+    {
+      "name": "model_validation_ground_truth_distinction",
+      "ok": true,
+      "detail": "4-row ground-truth distinction + UNAVAILABLE + held-out MAE 0.0246"
+    },
+    {
+      "name": "evidence_audit_ledger_and_exports",
+      "ok": true,
+      "detail": "downloadButtons=4"
+    },
+    {
+      "name": "runtime_console_errors_zero",
+      "ok": true,
+      "detail": "consoleErrors=[]"
+    },
+    {
+      "name": "runtime_page_errors_zero",
+      "ok": true,
+      "detail": "pageErrors=[]"
+    },
+    {
+      "name": "runtime_network_failures_zero",
+      "ok": true,
+      "detail": "failedRequests=[]"
+    }
+  ],
+  "responsiveResults": [
+    {
+      "route": "Overview",
+      "viewport": "1600x1000",
+      "innerWidth": 1600,
+      "scrollWidth": 1600,
+      "bgColor": "rgb(11, 16, 27)",
+      "docOverflow": false,
+      "headerOverlap": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": [],
+      "tableIssues": []
+    },
+    {
+      "route": "Recovery Studio",
+      "viewport": "1600x1000",
+      "innerWidth": 1600,
+      "scrollWidth": 1600,
+      "bgColor": "rgb(11, 16, 27)",
+      "docOverflow": false,
+      "headerOverlap": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": [],
+      "tableIssues": []
+    },
+    {
+      "route": "Overview",
+      "viewport": "1366x768",
+      "innerWidth": 1366,
+      "scrollWidth": 1366,
+      "bgColor": "rgb(11, 16, 27)",
+      "docOverflow": false,
+      "headerOverlap": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": [],
+      "tableIssues": []
+    },
+    {
+      "route": "Recovery Studio",
+      "viewport": "1366x768",
+      "innerWidth": 1366,
+      "scrollWidth": 1366,
+      "bgColor": "rgb(11, 16, 27)",
+      "docOverflow": false,
+      "headerOverlap": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": [],
+      "tableIssues": []
+    },
+    {
+      "route": "Overview",
+      "viewport": "1024x768",
+      "innerWidth": 1024,
+      "scrollWidth": 1024,
+      "bgColor": "rgb(11, 16, 27)",
+      "docOverflow": false,
+      "headerOverlap": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": [],
+      "tableIssues": []
+    },
+    {
+      "route": "Recovery Studio",
+      "viewport": "1024x768",
+      "innerWidth": 1024,
+      "scrollWidth": 1024,
+      "bgColor": "rgb(11, 16, 27)",
+      "docOverflow": false,
+      "headerOverlap": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": [],
+      "tableIssues": []
+    },
+    {
+      "route": "Overview",
+      "viewport": "768x1024",
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "bgColor": "rgb(11, 16, 27)",
+      "docOverflow": false,
+      "headerOverlap": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": [],
+      "tableIssues": []
+    },
+    {
+      "route": "Recovery Studio",
+      "viewport": "768x1024",
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "bgColor": "rgb(11, 16, 27)",
+      "docOverflow": false,
+      "headerOverlap": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": [],
+      "tableIssues": []
+    },
+    {
+      "route": "Overview",
+      "viewport": "390x844",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "bgColor": "rgb(11, 16, 27)",
+      "docOverflow": false,
+      "headerOverlap": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": [],
+      "tableIssues": []
+    },
+    {
+      "route": "Recovery Studio",
+      "viewport": "390x844",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "bgColor": "rgb(11, 16, 27)",
+      "docOverflow": false,
+      "headerOverlap": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": [],
+      "tableIssues": []
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": []
+}

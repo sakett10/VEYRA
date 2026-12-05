@@ -51,7 +51,7 @@ def validate_timestamps_and_frequency(
                 f"Timestamp column '{timestamp_col}' contains {n_bad} unparseable/invalid timestamp(s)."
             )
             return None, n_dup, warnings, errors
-        t_sec = dt_ts.astype("int64").to_numpy(dtype=np.float64) / 1e9
+        t_sec = (dt_ts - dt_ts.iloc[0]).dt.total_seconds().to_numpy(dtype=np.float64)
 
     if len(t_sec) > 1 and np.any(np.diff(t_sec) < 0):
         warnings.append(f"Timestamps in '{timestamp_col}' are not monotonically increasing.")

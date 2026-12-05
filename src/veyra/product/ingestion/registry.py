@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 
 from veyra.data.constants import PHYSICAL_CHANNELS
+from veyra.experimental.missingness_features import MISSINGNESS_FEATURE_NAMES
 from veyra.product.eligibility import assess_coverage_eligibility
 from veyra.product.real_data import (
     CHANNEL_UNITS,
@@ -42,11 +43,12 @@ from .profiling import (
 )
 from .schema_detection import count_non_finite, validate_timestamps_and_frequency
 from .sensor_mapping import (
-    EXPECTED_98_FEATURE_COLS,
+    EXPECTED_154_FEATURE_COLS,
     auto_detect_sensor_mapping,
     detect_timestamp_column,
     find_duplicate_sensor_mappings,
     is_preprocessed_98_feature_df,
+    is_preprocessed_154_feature_df,
 )
 from .text_adapter import TextSensorAdapter
 from .uci_adapter import UciHydraulicAdapter, is_uci_channel_filename
@@ -84,6 +86,48 @@ def _build_registry() -> dict[str, BaseFormatAdapter]:
 ADAPTER_REGISTRY: dict[str, BaseFormatAdapter] = _build_registry()
 
 
+def _is_uci_numeric_token(token: str) -> bool:
+    """Return True if ``token`` parses as a float (including 'nan'/'inf') without underscores."""
+    if not token or "_" in token:
+        return False
+    try:
+        float(token)
+        return True
+    except ValueError:
+        return False
+
+
+def _looks_like_headerless_uci_channel(raw_bytes: bytes, encoding: str | None = None) -> bool:
+    """Return True when the first data line contains tab/whitespace-delimited numeric/NaN tokens."""
+    if not raw_bytes:
+        return False
+    enc = encoding or "utf-8-sig"
+    max_probe = min(len(raw_bytes), 262144)
+    text = raw_bytes[:max_probe].decode(enc, errors="ignore")
+    first_data_line: str | None = None
+    truncated = False
+    lines = text.splitlines(keepends=True)
+    for idx, line in enumerate(lines):
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        first_data_line = stripped
+        truncated = (
+            (idx == len(lines) - 1)
+            and (max_probe < len(raw_bytes))
+            and not line.endswith(("\n", "\r"))
+        )
+        break
+    if not first_data_line:
+        return False
+    if ("," in first_data_line or ";" in first_data_line) and "\t" not in first_data_line:
+        return False
+    tokens = first_data_line.split()
+    if truncated and len(tokens) > 1:
+        tokens = tokens[:-1]
+    return bool(tokens) and all(_is_uci_numeric_token(tok) for tok in tokens)
+
+
 def _parse_single_file(
     filename: str,
     raw_bytes: bytes,
@@ -100,9 +144,9 @@ def _parse_single_file(
 
     # Prefer UCI adapter only when file looks like a headerless UCI channel file
     if uci_channel is not None and det.format_name in ("txt", "dat", "tsv", "text"):
-        first_line = raw_bytes[:512].decode("utf-8", errors="ignore").splitlines()[0] if raw_bytes else ""
-        has_alpha = any(c.isalpha() for c in first_line)
-        if not has_alpha or uci_channel in ("CE", "CP", "SE", "profile"):
+        if uci_channel in ("CE", "CP", "SE", "profile") or _looks_like_headerless_uci_channel(
+            raw_bytes, det.encoding
+        ):
             return ADAPTER_REGISTRY["uci_txt"].parse(raw_bytes, filename)
 
     adapter = ADAPTER_REGISTRY.get(det.format_name)
@@ -176,7 +220,7 @@ def ingest_uploaded_files(
             detected_formats=[],
             files_summary=[],
             raw_preview_df=pd.DataFrame(),
-            feature_df=pd.DataFrame(columns=EXPECTED_98_FEATURE_COLS),
+            feature_df=pd.DataFrame(columns=EXPECTED_154_FEATURE_COLS),
             is_time_series=False,
             is_preprocessed_98f=False,
             errors=["No files were provided for ingestion."],
@@ -194,7 +238,7 @@ def ingest_uploaded_files(
             detected_formats=[],
             files_summary=[],
             raw_preview_df=pd.DataFrame(),
-            feature_df=pd.DataFrame(columns=EXPECTED_98_FEATURE_COLS),
+            feature_df=pd.DataFrame(columns=EXPECTED_154_FEATURE_COLS),
             is_time_series=False,
             is_preprocessed_98f=False,
             errors=[str(exc)],
@@ -206,6 +250,20 @@ def ingest_uploaded_files(
         errors.append(
             f"Duplicate sensor mapping for {target_ch}: columns {src_cols} cannot map to the same physical sensor."
         )
+    if missing_policy not in ("preserve", "forward_fill", "interpolate"):
+        errors.append(
+            f"Invalid missing_policy {missing_policy!r}; expected 'preserve', 'forward_fill', or 'interpolate'."
+        )
+    if expected_hz is not None and (not np.isfinite(float(expected_hz)) or float(expected_hz) <= 0.0):
+        errors.append(f"Invalid expected_hz {expected_hz!r}; sampling rate must be a positive finite number.")
+    if column_mapping:
+        bad_targets = {
+            src: tgt for src, tgt in column_mapping.items() if tgt not in PHYSICAL_CHANNELS
+        }
+        if bad_targets:
+            errors.append(
+                f"Invalid physical sensor target(s) in column_mapping: {bad_targets}."
+            )
 
     payloads: list[RawDatasetPayload] = []
     files_summary: list[dict[str, Any]] = []
@@ -299,7 +357,7 @@ def ingest_uploaded_files(
             detected_formats=detected_formats,
             files_summary=files_summary,
             raw_preview_df=pd.DataFrame(),
-            feature_df=pd.DataFrame(columns=EXPECTED_98_FEATURE_COLS),
+            feature_df=pd.DataFrame(columns=EXPECTED_154_FEATURE_COLS),
             is_time_series=False,
             is_preprocessed_98f=False,
             errors=errors,
@@ -335,7 +393,7 @@ def ingest_uploaded_files(
                 detected_formats=detected_formats,
                 files_summary=files_summary,
                 raw_preview_df=pd.DataFrame(),
-                feature_df=pd.DataFrame(columns=EXPECTED_98_FEATURE_COLS),
+                feature_df=pd.DataFrame(columns=EXPECTED_154_FEATURE_COLS),
                 is_time_series=False,
                 is_preprocessed_98f=False,
                 errors=errors,
@@ -353,7 +411,7 @@ def ingest_uploaded_files(
                 detected_formats=detected_formats,
                 files_summary=files_summary,
                 raw_preview_df=pd.DataFrame(),
-                feature_df=pd.DataFrame(columns=EXPECTED_98_FEATURE_COLS),
+                feature_df=pd.DataFrame(columns=EXPECTED_154_FEATURE_COLS),
                 is_time_series=False,
                 is_preprocessed_98f=False,
                 errors=errors,
@@ -388,7 +446,7 @@ def ingest_uploaded_files(
                     detected_formats=detected_formats,
                     files_summary=files_summary,
                     raw_preview_df=pd.DataFrame(),
-                    feature_df=pd.DataFrame(columns=EXPECTED_98_FEATURE_COLS),
+                    feature_df=pd.DataFrame(columns=EXPECTED_154_FEATURE_COLS),
                     is_time_series=False,
                     is_preprocessed_98f=False,
                     errors=errors,
@@ -399,10 +457,11 @@ def ingest_uploaded_files(
             combined_df = combined_df.loc[:, ~combined_df.columns.duplicated()]
         is_98f = is_preprocessed_98_feature_df(combined_df)
 
-    # If UCI or already 98-feature cycle matrix
+    # If UCI or pre-summarized (98f / 154f) cycle matrix
     _notify(ScanStatus.MAPPING_SENSORS, "Mapping physical sensors...", 1, 1)
-    if is_98f or all_uci:
-        feature_df = pd.DataFrame(index=combined_df.index)
+    is_154f = (not all_uci) and is_preprocessed_154_feature_df(combined_df)
+    if is_98f or is_154f or all_uci:
+        feat_cols: dict[str, Any] = {}
         present_sensors: list[str] = []
         invalid_sensors: list[str] = []
         uploaded_cols: list[str] = []
@@ -419,25 +478,51 @@ def ingest_uploaded_files(
             ch_cols = [f"{ch}_{suf}" for suf in ("mean", "std", "min", "max", "diff1_std", "half_delta", "iqr")]
             if all(c in combined_df.columns for c in ch_cols):
                 for c in ch_cols:
-                    feature_df[c] = pd.to_numeric(combined_df[c], errors="coerce")
+                    feat_cols[c] = pd.to_numeric(combined_df[c], errors="coerce").to_numpy(dtype=np.float64)
                     uploaded_cols.append(c)
-                if feature_df[f"{ch}_mean"].notna().any():
+                ch_mean = pd.Series(feat_cols[f"{ch}_mean"], index=combined_df.index)
+                if ch_mean.notna().any():
                     present_sensors.append(ch)
                 else:
                     invalid_sensors.append(ch)
                 if ch not in profiles_by_ch:
                     profiles_by_ch[ch] = profile_tabular_channel(
                         ch,
-                        feature_df[f"{ch}_mean"],
+                        ch_mean,
                         filename=files_summary[0]["filename"] if files_summary else upload_id,
                         sampling_hz=expected_hz,
                         source_col=f"{ch}_mean",
                     )
-                    profiles_by_ch[ch].n_cycles_parsed = len(feature_df)
-                    profiles_by_ch[ch].notes.append("Profiled from pre-summarized 98-feature cycle means.")
+                    profiles_by_ch[ch].n_cycles_parsed = len(combined_df)
+                    profiles_by_ch[ch].notes.append("Profiled from pre-summarized cycle means.")
             else:
                 for c in ch_cols:
-                    feature_df[c] = np.nan
+                    feat_cols[c] = np.full(len(combined_df), np.nan, dtype=np.float64)
+
+        used_98f_proxy_fallback = False
+        for ch in PHYSICAL_CHANNELS:
+            m_cols = [f"{ch}_{m}" for m in MISSINGNESS_FEATURE_NAMES]
+            if all(c in combined_df.columns for c in m_cols):
+                for c in m_cols:
+                    feat_cols[c] = pd.to_numeric(combined_df[c], errors="coerce").to_numpy(dtype=np.float64)
+                    uploaded_cols.append(c)
+            elif all_uci or ch not in present_sensors:
+                ones = np.ones(len(combined_df), dtype=np.float64)
+                for c in m_cols:
+                    feat_cols[c] = ones
+            else:
+                used_98f_proxy_fallback = True
+                col_miss = np.where(np.isfinite(feat_cols[f"{ch}_mean"]), np.nan, 1.0)
+                for c in m_cols:
+                    feat_cols[c] = col_miss
+
+        feature_df = pd.DataFrame(feat_cols, index=combined_df.index)
+
+        if used_98f_proxy_fallback:
+            warnings.append(
+                "Pre-summarized 98-feature upload omits sample-level missingness columns; "
+                "sub-cycle missingness is recorded as NaN (1.0 where channel mean is NaN)."
+            )
 
         raw_non_finite = sum(cp.non_finite_count for cp in profiles_by_ch.values())
         total_raw_samples = sum(cp.total_raw_samples for cp in profiles_by_ch.values())
@@ -482,7 +567,11 @@ def ingest_uploaded_files(
         _notify(scan_status, "Dataset scan complete", 1, 1)
 
         meta = AnalysisMetadata(
-            input_source="uci_raw_archive" if all_uci else "preprocessed_98_features",
+            input_source=(
+                "uci_raw_archive"
+                if all_uci
+                else ("preprocessed_154_features" if is_154f else "preprocessed_98_features")
+            ),
             dataset_or_upload_id=upload_id,
             sensor_names=present_sensors,
             units={s: (declared_units or {}).get(s, CHANNEL_UNITS.get(s, "")) for s in present_sensors},
@@ -526,6 +615,22 @@ def ingest_uploaded_files(
         )
 
     # Tabular / time-series sensor DataFrame
+    if combined_df.columns.duplicated().any():
+        dup_cols = sorted(set(str(c) for c in combined_df.columns[combined_df.columns.duplicated()]))
+        errors.append(f"Dataset contains duplicate column name(s): {dup_cols}. Rename columns uniquely.")
+        combined_df = combined_df.loc[:, ~combined_df.columns.duplicated()].copy()
+
+    if column_mapping:
+        existing_upper = {str(c).strip().upper(): str(c) for c in combined_df.columns}
+        for src_col, tgt_ch in column_mapping.items():
+            if src_col in combined_df.columns and tgt_ch in PHYSICAL_CHANNELS:
+                canonical_col = existing_upper.get(tgt_ch)
+                if canonical_col is not None and canonical_col != src_col:
+                    errors.append(
+                        f"Mapping collision: cannot map '{src_col}' to '{tgt_ch}' because column "
+                        f"'{canonical_col}' already exists in dataset."
+                    )
+
     resolved_ts = detect_timestamp_column(combined_df, timestamp_col)
     col_to_sensor, _, unmapped_cols, virt_cols = auto_detect_sensor_mapping(
         list(combined_df.columns),
@@ -542,7 +647,7 @@ def ingest_uploaded_files(
         )
 
     estimated_hz, n_dup, ts_warnings, ts_errors = validate_timestamps_and_frequency(
-        combined_df, resolved_ts, expected_hz=expected_hz
+        combined_df, resolved_ts, expected_hz=expected_hz if expected_hz and expected_hz > 0 else None
     )
     warnings.extend(ts_warnings)
     errors.extend(ts_errors)
@@ -562,6 +667,7 @@ def ingest_uploaded_files(
         )
 
     renamed_df = combined_df.rename(columns=col_to_sensor)
+    renamed_df = renamed_df.loc[:, ~renamed_df.columns.duplicated()].copy()
     mapped_sensors = [ch for ch in PHYSICAL_CHANNELS if ch in renamed_df.columns]
     present_sensors = []
     invalid_sensors = []
@@ -581,8 +687,9 @@ def ingest_uploaded_files(
     if n_non_finite > 0:
         warnings.append(f"Detected {n_non_finite} non-finite (NaN/inf) sensor reading(s).")
 
-    renamed_df, missing_notes = apply_missing_data_policy(renamed_df, present_sensors, missing_policy)
-    warnings.extend(missing_notes)
+    if missing_policy in ("preserve", "forward_fill", "interpolate"):
+        renamed_df, missing_notes = apply_missing_data_policy(renamed_df, present_sensors, missing_policy)
+        warnings.extend(missing_notes)
 
     _notify(ScanStatus.VALIDATING, "Validating coverage and modality eligibility...", 1, 1)
     elig = assess_coverage_eligibility(present_sensors, invalid_sensors)
@@ -598,7 +705,7 @@ def ingest_uploaded_files(
 
     is_ts = len(renamed_df) > 1
     feature_df = _summarize_series_to_cycle_row(renamed_df, present_sensors) if present_sensors else pd.DataFrame(
-        columns=EXPECTED_98_FEATURE_COLS
+        columns=EXPECTED_154_FEATURE_COLS
     )
 
     scan_status = (

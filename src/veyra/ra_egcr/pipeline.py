@@ -49,6 +49,12 @@ class RAEGCRResult:
     uncertainty_intervals: dict[str, dict[str, np.ndarray]]
     provenance_records: list[dict[str, Any]]
     detector_thresholds: dict[str, float] = field(default_factory=dict)
+    gated_fused_means: pd.DataFrame | None = None
+    median_fallback_mask: pd.DataFrame | None = None
+    recovery_states: pd.DataFrame | None = None
+    holdover_uncertainty_intervals: dict[str, dict[Any, dict[str, float]]] = field(
+        default_factory=dict
+    )
 
 
 class RAEGCRPipeline:
@@ -124,9 +130,10 @@ class RAEGCRPipeline:
         if not self._has_missingness_cols(df):
             miss_data: dict[str, np.ndarray] = {}
             for ch in PHYSICAL_CHANNELS:
-                is_nan = np.isnan(df[f"{ch}_mean"].to_numpy(dtype=np.float64)).astype(np.float64)
+                is_nan_mask = np.isnan(df[f"{ch}_mean"].to_numpy(dtype=np.float64))
+                fallback_vals = np.where(is_nan_mask, 1.0, np.nan)
                 for m in MISSINGNESS_FEATURE_NAMES:
-                    miss_data[f"{ch}_{m}"] = is_nan
+                    miss_data[f"{ch}_{m}"] = fallback_vals
             parts.append(pd.DataFrame(miss_data, index=df.index))
         new_cons = [c for c in cons_df.columns if c not in df.columns]
         if new_cons:
@@ -237,6 +244,9 @@ class RAEGCRPipeline:
         pd.DataFrame,
         pd.DataFrame,
         pd.DataFrame,
+        pd.DataFrame,
+        pd.DataFrame,
+        pd.DataFrame,
         dict[str, dict[str, np.ndarray]],
     ]:
         assert self.uncertainty_ is not None
@@ -248,7 +258,13 @@ class RAEGCRPipeline:
         gated_rec = pd.DataFrame(
             np.nan, index=df.index, columns=list(PHYSICAL_CHANNELS), dtype=np.float64
         )
+        gated_fused = pd.DataFrame(
+            np.nan, index=df.index, columns=list(PHYSICAL_CHANNELS), dtype=np.float64
+        )
         fused = pd.DataFrame(index=df.index, columns=list(PHYSICAL_CHANNELS), dtype=np.float64)
+        fallback_mask = pd.DataFrame(
+            False, index=df.index, columns=list(PHYSICAL_CHANNELS), dtype=bool
+        )
         rel = pd.DataFrame(0.0, index=df.index, columns=list(PHYSICAL_CHANNELS), dtype=np.float64)
         gate_df = pd.DataFrame(
             "OBSERVED", index=df.index, columns=list(PHYSICAL_CHANNELS), dtype=object
@@ -275,6 +291,8 @@ class RAEGCRPipeline:
             rec_col = obs.copy()
             xm_col = obs.copy()
             fused_col = obs.copy()
+            gated_fused_col = np.where(obs_finite, obs, np.nan)
+            fb_col = np.zeros(len(df), dtype=bool)
 
             obs_rel = self.reliability_est_.score_observed(p_ch, obs_finite, reg_ent)
             rel[ch] = obs_rel
@@ -285,6 +303,8 @@ class RAEGCRPipeline:
                 states.loc[m_idx, ch] = DecisionState.INSUFFICIENT_EVIDENCE
                 gate_df.loc[m_idx, ch] = "MISSING_UNFLAGGED"
                 fused_col[missing_unflagged] = self.train_medians_[ch]
+                gated_fused_col[missing_unflagged] = np.nan
+                fb_col[missing_unflagged] = True
 
             if is_faulty.any():
                 sub_df = masked_inputs.loc[is_faulty]
@@ -339,6 +359,9 @@ class RAEGCRPipeline:
                 gated_vals = np.where(rej_mask, np.nan, y_p)
                 gated_rec.loc[f_idx, ch] = gated_vals
 
+                gated_fused_col[is_faulty] = gated_vals
+                fb_col[is_faulty] = rej_mask
+
                 fused_faulty = np.where(rej_mask, self.train_medians_[ch], y_p)
                 fused_col[is_faulty] = fused_faulty
 
@@ -352,8 +375,21 @@ class RAEGCRPipeline:
             rec_means[ch] = rec_col
             xm_means[ch] = xm_col
             fused[ch] = fused_col
+            gated_fused[ch] = gated_fused_col
+            fallback_mask[ch] = fb_col
 
-        return rec_means, xm_means, gated_rec, fused, rel, gate_df, states, iv_by_ch
+        return (
+            rec_means,
+            xm_means,
+            gated_rec,
+            gated_fused,
+            fused,
+            fallback_mask,
+            rel,
+            gate_df,
+            states,
+            iv_by_ch,
+        )
 
     def fit(
         self,
@@ -518,10 +554,10 @@ class RAEGCRPipeline:
             f_masks = f_det.predict(va_sub)
             f_masked = mask_faulty_channels(va_sub, f_masks)
             f_reg = self.regime_estimator_.predict_regime(f_masked)
-            _, _, _, f_fused, f_rel, _, _, _ = self._fuse_and_gate(
+            _, _, _, f_gated_fused, _, _, f_rel, _, _, _ = self._fuse_and_gate(
                 va_sub, f_probs, f_masks, f_masked, f_reg, f_rec
             )
-            oof_fused.append(f_fused)
+            oof_fused.append(f_gated_fused)
             oof_rel.append(f_rel)
             oof_masks.append(f_masks)
 
@@ -537,6 +573,44 @@ class RAEGCRPipeline:
         )
         self.is_fitted_ = True
         return self
+
+    def _compute_diagnosis_outputs(
+        self,
+        df: pd.DataFrame,
+        gated_fused_means: pd.DataFrame,
+        fallback_mask: pd.DataFrame,
+        rel_scores: pd.DataFrame,
+        masks: pd.DataFrame,
+    ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+        """Run reliability-weighted diagnosis and enforce fallback/outage abstention."""
+        assert self.diagnoser_ is not None
+        diag_preds, diag_confs, diag_abstain = self.diagnoser_.predict_with_confidence(
+            df,
+            fused_means=gated_fused_means,
+            reliability_scores=rel_scores,
+            fault_masks=masks,
+        )
+        diag_states = pd.DataFrame(index=df.index, columns=list(EQUIPMENT_TARGETS), dtype=object)
+        mean_rel = rel_scores.mean(axis=1).to_numpy(dtype=np.float64)
+        usable_arr = (~fallback_mask).to_numpy(dtype=bool)
+        n_usable_ch = usable_arr.sum(axis=1)
+        ch_mods = [SENSOR_MODALITY[ch] for ch in PHYSICAL_CHANNELS]
+        n_usable_mods = np.array(
+            [len({ch_mods[j] for j in range(len(ch_mods)) if row_u[j]}) for row_u in usable_arr],
+            dtype=np.int64,
+        )
+        insuff_diag = (n_usable_ch < self.min_healthy_sensors) | (n_usable_mods < 3)
+        has_fallback = fallback_mask.any(axis=1).to_numpy(dtype=bool)
+        for target in EQUIPMENT_TARGETS:
+            abst = diag_abstain[target].to_numpy(dtype=bool) | insuff_diag
+            diag_abstain[target] = abst
+            uncert = (~abst) & ((mean_rel < 0.90) | has_fallback)
+            diag_states[target] = np.where(
+                abst,
+                DecisionState.INSUFFICIENT_EVIDENCE,
+                np.where(uncert, DecisionState.SUPPORTED_WITH_UNCERTAINTY, DecisionState.SUPPORTED),
+            )
+        return diag_preds, diag_confs, diag_abstain, diag_states
 
     def run(self, df: pd.DataFrame, include_provenance: bool = True) -> RAEGCRResult:
         if (
@@ -575,29 +649,22 @@ class RAEGCRPipeline:
             rec_means,
             xm_means,
             gated_rec,
+            gated_fused_means,
             fused_means,
+            fallback_mask,
             rel_scores,
             gate_df,
             sensor_states,
             iv_by_ch,
         ) = self._fuse_and_gate(df, probs, masks, masked_inputs, reg_info, self.reconstructor_)
 
-        diag_preds, diag_confs, diag_abstain = self.diagnoser_.predict_with_confidence(
+        diag_preds, diag_confs, diag_abstain, diag_states = self._compute_diagnosis_outputs(
             df,
-            fused_means=fused_means,
-            reliability_scores=rel_scores,
-            fault_masks=masks,
+            gated_fused_means=gated_fused_means,
+            fallback_mask=fallback_mask,
+            rel_scores=rel_scores,
+            masks=masks,
         )
-        diag_states = pd.DataFrame(index=df.index, columns=list(EQUIPMENT_TARGETS), dtype=object)
-        mean_rel = rel_scores.mean(axis=1).to_numpy(dtype=np.float64)
-        for target in EQUIPMENT_TARGETS:
-            abst = diag_abstain[target].to_numpy(dtype=bool)
-            uncert = (~abst) & (mean_rel < 0.90)
-            diag_states[target] = np.where(
-                abst,
-                DecisionState.INSUFFICIENT_EVIDENCE,
-                np.where(uncert, DecisionState.SUPPORTED_WITH_UNCERTAINTY, DecisionState.SUPPORTED),
-            )
 
         det_thresholds = (
             dict(self.detector_.thresholds_)
@@ -623,6 +690,8 @@ class RAEGCRPipeline:
             probs_arr = probs.loc[:, chs].to_numpy(dtype=np.float64)
             rel_arr = rel_scores.loc[:, chs].to_numpy(dtype=np.float64)
             fused_arr = fused_means.loc[:, chs].to_numpy(dtype=np.float64)
+            gated_fused_arr = gated_fused_means.loc[:, chs].to_numpy(dtype=np.float64)
+            fb_arr = fallback_mask.loc[:, chs].to_numpy(dtype=bool)
             gate_arr = gate_df.loc[:, chs].to_numpy(dtype=object)
             state_arr = sensor_states.loc[:, chs].to_numpy(dtype=object)
             reg_id_arr = reg_info["regime_id"]
@@ -685,7 +754,8 @@ class RAEGCRPipeline:
                         rec_method = (
                             "rejected_train_median_fallback" if g_dec == "REJECT" else rec_name
                         )
-                        val_status = f"RECONSTRUCTED_{g_dec}"
+                        val_status = "REJECTED" if g_dec == "REJECT" else f"RECONSTRUCTED_{g_dec}"
+                        val_lifecycle = "REJECTED" if g_dec == "REJECT" else "RECONSTRUCTED"
                     elif not obs_ok:
                         h_state = "MISSING_UNFLAGGED"
                         m_status = "MISSING_FALLBACK"
@@ -693,6 +763,7 @@ class RAEGCRPipeline:
                         contrib = []
                         rec_method = "train_median_fallback"
                         val_status = "INSUFFICIENT_EVIDENCE"
+                        val_lifecycle = "UNAVAILABLE"
                     else:
                         h_state = "HEALTHY"
                         m_status = "OBSERVED"
@@ -700,6 +771,9 @@ class RAEGCRPipeline:
                         contrib = [ch]
                         rec_method = "direct_observation"
                         val_status = "DIRECT_OBSERVATION"
+                        val_lifecycle = "OBSERVED"
+                    gf_val = float(gated_fused_arr[pos, ch_i])
+                    is_fb = bool(fb_arr[pos, ch_i])
                     records.append(
                         {
                             "cycle_index": cyc_val,
@@ -708,6 +782,11 @@ class RAEGCRPipeline:
                             "regime_max_prob": r_prob,
                             "health_state": h_state,
                             "measurement_status": m_status,
+                            "value_lifecycle": val_lifecycle,
+                            "median_fallback_used": is_fb,
+                            "accepted_value": (
+                                gf_val if (not is_fb and np.isfinite(gf_val)) else None
+                            ),
                             "gate_decision": g_dec,
                             "decision_state": st_val,
                             "is_inferred": is_inf,
@@ -741,6 +820,8 @@ class RAEGCRPipeline:
             uncertainty_intervals=iv_by_ch,
             provenance_records=records,
             detector_thresholds=det_thresholds,
+            gated_fused_means=gated_fused_means,
+            median_fallback_mask=fallback_mask,
         )
 
     def run_sequence(
@@ -803,49 +884,164 @@ class RAEGCRPipeline:
         n_rows = len(df)
         obs_arr = df.loc[:, [f"{ch}_mean" for ch in chs]].to_numpy(dtype=np.float64)
         probs_arr = res.detector_probs.loc[:, chs].to_numpy(dtype=np.float64)
-        dec_state_arr = res.sensor_decision_states.loc[:, chs].to_numpy(dtype=object).copy()
         rec_mat = [rec_by_ch[ch] for ch in chs]
         hw_mat = [hw_by_ch[ch] for ch in chs]
         rej_mat = [rej_by_ch[ch] for ch in chs]
+        base_masks_arr = res.detector_masks.loc[:, chs].to_numpy(dtype=np.int8)
+        min_healthy = int(getattr(self.gate_, "min_healthy_sensors", 8))
 
+        dec_state_arr = res.sensor_decision_states.loc[:, chs].to_numpy(dtype=object).copy()
+        rec_state_arr = np.empty((n_rows, n_ch), dtype=object)
+        holdover_quar = np.zeros((n_rows, n_ch), dtype=bool)
+        holdover_iv: dict[str, dict[Any, dict[str, float]]] = {}
         trace_rows: list[dict[str, Any]] = []
+
+        eff_masks_full = res.detector_masks.copy()
+        grec_rows: dict[Any, pd.Series] = {}
+        gfused_rows: dict[Any, pd.Series] = {}
+        fused_rows: dict[Any, pd.Series] = {}
+        fb_rows: dict[Any, pd.Series] = {}
+        rel_rows: dict[Any, pd.Series] = {}
+        gate_rows: dict[Any, pd.Series] = {}
+
         for pos in range(n_rows):
-            for ch_i in range(n_ch):
-                ch = chs[ch_i]
+            row_idx = df.index[pos]
+            holdover_row = np.array(
+                [
+                    states[ch]
+                    in (SensorState.QUARANTINED, SensorState.MISSING, SensorState.RECOVERING)
+                    and base_masks_arr[pos, ch_i] == 0
+                    for ch_i, ch in enumerate(chs)
+                ],
+                dtype=bool,
+            )
+
+            # Evaluate holdover rows causally under eff_masks so returning/quarantined channels
+            # cannot leak unverified values into peer reconstructions or recovery validation.
+            row_rec = [float(rec_mat[ch_i][pos]) for ch_i in range(n_ch)]
+            row_hw = [float(hw_mat[ch_i][pos]) for ch_i in range(n_ch)]
+            row_rej = [bool(rej_mat[ch_i][pos]) for ch_i in range(n_ch)]
+            if holdover_row.any():
+                holdover_quar[pos] = holdover_row
+                row_df = df.iloc[[pos]]
+                row_probs = res.detector_probs.iloc[[pos]]
+                row_eff = res.detector_masks.iloc[[pos]].copy()
+                for ch_i, ch in enumerate(chs):
+                    if holdover_row[ch_i]:
+                        row_eff.loc[row_idx, ch] = 1
+                eff_masks_full.loc[row_idx, :] = row_eff.loc[row_idx, :]
+                row_masked = mask_faulty_channels(row_df, row_eff)
+                row_reg = self.regime_estimator_.predict_regime(row_masked)
+                (
+                    r_rec,
+                    _,
+                    r_grec,
+                    r_gfused,
+                    r_fused,
+                    r_fb,
+                    r_rel,
+                    r_gate,
+                    _,
+                    r_iv,
+                ) = self._fuse_and_gate(
+                    row_df, row_probs, row_eff, row_masked, row_reg, self.reconstructor_
+                )
+                grec_rows[row_idx] = r_grec.loc[row_idx]
+                gfused_rows[row_idx] = r_gfused.loc[row_idx]
+                fused_rows[row_idx] = r_fused.loc[row_idx]
+                fb_rows[row_idx] = r_fb.loc[row_idx]
+                rel_rows[row_idx] = r_rel.loc[row_idx]
+                gate_rows[row_idx] = r_gate.loc[row_idx]
+
+                n_eff_healthy = n_ch - int(holdover_row.sum() + base_masks_arr[pos].sum())
+                n_base_healthy = n_ch - int(base_masks_arr[pos].sum())
+                # Use strictly verified healthy donors whenever >= min_healthy peers remain;
+                # only after a >6-sensor outage clears (base healthy >= min_healthy) break
+                # mutual holdover deadlock using unflagged consensus for RECOVERING transitions.
+                use_eff_for_step = (n_eff_healthy >= min_healthy) or (n_base_healthy < min_healthy)
+                for ch_i, ch in enumerate(chs):
+                    if use_eff_for_step and holdover_row[ch_i]:
+                        row_rec[ch_i] = float(r_rec.loc[row_idx, ch])
+                        if ch in r_iv and len(r_iv[ch]["half_width"]) > 0:
+                            row_hw[ch_i] = float(r_iv[ch]["half_width"][0])
+                        row_rej[ch_i] = bool(r_gate.loc[row_idx, ch] == "REJECT")
+                    elif use_eff_for_step and base_masks_arr[pos, ch_i] == 1:
+                        row_rej[ch_i] = bool(r_gate.loc[row_idx, ch] == "REJECT")
+                    elif use_eff_for_step:
+                        # Refresh healthy peers' residual baselines with holdover channels masked
+                        # so an unflagged returning/faulty sensor cannot poison peer EWMAs.
+                        p_yp, _ = self.reconstructor_.predict_both_pathways(row_masked, ch)
+                        p_iv = self.uncertainty_.predict_intervals(
+                            p_yp,
+                            ch,
+                            row_masked,
+                            regime_id=row_reg["regime_id"],
+                            regime_probs=row_reg["probs"],
+                            regime_uncertain=row_reg["uncertain"],
+                            regime_classes=row_reg.get("classes"),
+                        )
+                        row_rec[ch_i] = float(p_yp[0])
+                        row_hw[ch_i] = float(p_iv["half_width"][0])
+
+                    if holdover_row[ch_i]:
+                        g_dec = str(r_gate.loc[row_idx, ch])
+                        gf_v = float(r_gfused.loc[row_idx, ch])
+                        if ch in r_iv and len(r_iv[ch]["lower"]) > 0 and g_dec != "REJECT" and np.isfinite(gf_v):
+                            holdover_iv.setdefault(ch, {})[row_idx] = {
+                                "lower": float(r_iv[ch]["lower"][0]),
+                                "upper": float(r_iv[ch]["upper"][0]),
+                                "width": float(r_iv[ch]["width"][0]),
+                                "half_width": float(r_iv[ch]["half_width"][0]),
+                                "path_discrepancy": float(r_iv[ch]["path_discrepancy"][0]),
+                                "sparse_fallback": bool(r_iv[ch]["sparse_fallback"][0]),
+                            }
+
+            for ch_i, ch in enumerate(chs):
                 obs = float(obs_arr[pos, ch_i])
                 is_miss = bool(np.isnan(obs))
                 fp = float(probs_arr[pos, ch_i])
+                prev_st = states[ch]
+                # A healthy, unflagged observed channel does not depend on reconstruction gating;
+                # gate_rejected only guards faulty/quarantined/recovering channels.
+                gate_rej_step = (
+                    False
+                    if (prev_st == SensorState.HEALTHY and base_masks_arr[pos, ch_i] == 0)
+                    else bool(row_rej[ch_i])
+                )
                 new_st, new_streak, new_ewma, new_att = mon.step(
-                    prev_state=states[ch],
+                    prev_state=prev_st,
                     clean_streak=streaks[ch],
                     ewma_res=ewmas[ch],
                     recovery_attempts=attempts[ch],
                     fault_prob=fp,
                     is_missing=is_miss,
                     obs_mean=obs,
-                    rec_mean=float(rec_mat[ch_i][pos]),
-                    conformal_half_width=float(hw_mat[ch_i][pos]),
-                    gate_rejected=bool(rej_mat[ch_i][pos]),
+                    rec_mean=row_rec[ch_i],
+                    conformal_half_width=row_hw[ch_i],
+                    gate_rejected=gate_rej_step,
                 )
                 states[ch] = new_st
                 streaks[ch] = new_streak
                 ewmas[ch] = new_ewma
                 attempts[ch] = new_att
+                rec_validated = bool(
+                    prev_st == SensorState.RECOVERING and new_st == SensorState.HEALTHY
+                )
+                rec_state_arr[pos, ch_i] = str(new_st)
+                prov_rec = res.provenance_records[pos * n_ch + ch_i]
+                prov_rec["recovery_state"] = str(new_st)
+                prov_rec["recovery_validated"] = rec_validated
+
                 if new_st == SensorState.RECOVERING:
                     dec_state_arr[pos, ch_i] = DecisionState.SENSOR_RECOVERY_PENDING
-                    res.provenance_records[pos * n_ch + ch_i]["decision_state"] = str(
-                        DecisionState.SENSOR_RECOVERY_PENDING
-                    )
+                    prov_rec["decision_state"] = str(DecisionState.SENSOR_RECOVERY_PENDING)
                 elif new_st in (SensorState.QUARANTINED, SensorState.MISSING):
                     dec_state_arr[pos, ch_i] = DecisionState.SENSOR_UNRELIABLE
-                    res.provenance_records[pos * n_ch + ch_i]["decision_state"] = str(
-                        DecisionState.SENSOR_UNRELIABLE
-                    )
+                    prov_rec["decision_state"] = str(DecisionState.SENSOR_UNRELIABLE)
                 elif new_st == SensorState.DEGRADED:
                     dec_state_arr[pos, ch_i] = DecisionState.SUPPORTED_WITH_UNCERTAINTY
-                    res.provenance_records[pos * n_ch + ch_i]["decision_state"] = str(
-                        DecisionState.SUPPORTED_WITH_UNCERTAINTY
-                    )
+                    prov_rec["decision_state"] = str(DecisionState.SUPPORTED_WITH_UNCERTAINTY)
+
                 trace_rows.append(
                     {
                         "step": pos,
@@ -855,9 +1051,80 @@ class RAEGCRPipeline:
                         "clean_streak": new_streak,
                         "ewma_res": new_ewma,
                         "recovery_attempts": new_att,
-                        "conformal_half_width": float(hw_mat[ch_i][pos]),
+                        "recovery_validated": rec_validated,
+                        "conformal_half_width": row_hw[ch_i],
                     }
                 )
+
+        res.recovery_states = pd.DataFrame(
+            rec_state_arr, index=df.index, columns=list(chs), dtype=object
+        )
+
+        # Synchronize holdover outputs so unflagged QUARANTINED/MISSING/RECOVERING cycles
+        # never trust unverified returning observations or leak them into peer estimates.
+        if holdover_quar.any():
+            row_has_holdover = holdover_quar.any(axis=1)
+            sub_idx = df.index[row_has_holdover]
+            sub_df = df.loc[sub_idx]
+            sub_masks = eff_masks_full.loc[sub_idx]
+            sub_grec = pd.DataFrame.from_dict(grec_rows, orient="index").loc[sub_idx, list(chs)]
+            sub_gfused = pd.DataFrame.from_dict(gfused_rows, orient="index").loc[sub_idx, list(chs)]
+            sub_fused = pd.DataFrame.from_dict(fused_rows, orient="index").loc[sub_idx, list(chs)]
+            sub_fb = pd.DataFrame.from_dict(fb_rows, orient="index").loc[sub_idx, list(chs)]
+            sub_rel = pd.DataFrame.from_dict(rel_rows, orient="index").loc[sub_idx, list(chs)]
+            sub_gate = pd.DataFrame.from_dict(gate_rows, orient="index").loc[sub_idx, list(chs)]
+
+            assert res.gated_fused_means is not None
+            assert res.median_fallback_mask is not None
+            for ch in chs:
+                res.gated_reconstructed_means.loc[sub_idx, ch] = sub_grec[ch]
+                res.gated_fused_means.loc[sub_idx, ch] = sub_gfused[ch]
+                res.fused_means.loc[sub_idx, ch] = sub_fused[ch]
+                res.median_fallback_mask.loc[sub_idx, ch] = sub_fb[ch]
+                res.reliability_scores.loc[sub_idx, ch] = sub_rel[ch]
+                res.gate_decisions.loc[sub_idx, ch] = sub_gate[ch]
+
+            d_preds, d_confs, d_abst, d_states = self._compute_diagnosis_outputs(
+                sub_df,
+                gated_fused_means=sub_gfused,
+                fallback_mask=sub_fb,
+                rel_scores=sub_rel,
+                masks=sub_masks,
+            )
+            res.diagnosis_predictions.loc[sub_idx, :] = d_preds
+            res.diagnosis_confidence.loc[sub_idx, :] = d_confs
+            res.diagnosis_abstain.loc[sub_idx, :] = d_abst
+            res.diagnosis_decision_states.loc[sub_idx, :] = d_states
+
+            for ch_i, ch in enumerate(chs):
+                for pos in np.where(holdover_quar[:, ch_i])[0]:
+                    row_idx = df.index[pos]
+                    g_dec = str(sub_gate.loc[row_idx, ch])
+                    is_fb = bool(sub_fb.loc[row_idx, ch])
+                    gf_v = float(sub_gfused.loc[row_idx, ch])
+                    f_v = float(sub_fused.loc[row_idx, ch])
+                    rel_v = float(sub_rel.loc[row_idx, ch])
+                    prov_rec = res.provenance_records[pos * n_ch + ch_i]
+                    prov_rec["gate_decision"] = g_dec
+                    prov_rec["reliability_score"] = rel_v
+                    prov_rec["fused_mean"] = f_v
+                    prov_rec["median_fallback_used"] = is_fb
+                    prov_rec["accepted_value"] = None if (is_fb or not np.isfinite(gf_v)) else gf_v
+                    prov_rec["is_inferred"] = True
+                    prov_rec["value_lifecycle"] = "REJECTED" if g_dec == "REJECT" else "RECONSTRUCTED"
+                    prov_rec["measurement_status"] = (
+                        "HOLDOVER_REJECTED" if g_dec == "REJECT" else "HOLDOVER_RECONSTRUCTED"
+                    )
+                    prov_rec["reconstruction_method"] = (
+                        "rejected_train_median_fallback"
+                        if g_dec == "REJECT"
+                        else f"{self.reconstructor_.name}_Holdover"
+                    )
+                    prov_rec["validation_status"] = (
+                        "REJECTED" if g_dec == "REJECT" else f"HOLDOVER_{g_dec}"
+                    )
+
+        res.holdover_uncertainty_intervals = holdover_iv
         res.sensor_decision_states = pd.DataFrame(
             dec_state_arr, index=df.index, columns=list(chs), dtype=object
         )

@@ -63,7 +63,7 @@ def test_end_to_end_actual_uci_csv_workflow(tmp_path: Path) -> None:
     assert ing.valid, f"Validation failed unexpectedly: {ing.errors}"
     assert ing.is_time_series is True
     assert ing.estimated_hz == 1.0
-    assert ing.feature_df.shape == (1, 98)
+    assert ing.feature_df.shape == (1, 154)
 
     # 4-8. Fit RA-EGCR strictly on train/val and run on actual ingested CSV measurements
     bench = pd.read_csv(ROOT / "data" / "experimental" / "missingness_aware_benchmark_154f.csv")

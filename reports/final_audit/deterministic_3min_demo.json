@@ -1,0 +1,75 @@
+{
+  "demo_config": {
+    "baseline_parent_cycle_index": 384,
+    "fault_channel": "PS1",
+    "fault_family": "Missing",
+    "severity_sigma": 2.5,
+    "recovery_episode_id": "test_ep_05_TS2_genuine",
+    "seed": 20261204,
+    "offline_zero_api": true
+  },
+  "baseline_health": {
+    "n_physical_channels": 14,
+    "n_healthy_states": 14,
+    "flagged_cycles": 0,
+    "joint_state": "DEGRADING_EQUIP_HEALTHY_SENSORS"
+  },
+  "controlled_fault_pipeline": {
+    "used_raw_waveform": true,
+    "withheld_ground_truth": 172.83617,
+    "corrupted_input": null,
+    "detector_score": 0.9999,
+    "detector_threshold": 0.2,
+    "detected_fault": 1,
+    "ps1_reliability_during_fault": 0.1536,
+    "ps2_peer_reliability": 0.9999,
+    "evidence_state": "PRESENT_AND_DEGRADED",
+    "gate_decision": "SUPPORTED_WITH_UNCERTAINTY",
+    "reconstructed_value": 172.90174,
+    "abs_error": 0.06557,
+    "conformal_interval_90": [
+      170.79463,
+      175.00885
+    ],
+    "ground_truth_covered": true,
+    "provenance_is_inferred": true,
+    "provenance_method": "RA_EGCR_MultiPathway",
+    "abstained": false
+  },
+  "recovery_lifecycle": {
+    "target_sensor": "TS2",
+    "milestones": {
+      "step_1": {
+        "cycle_step": 2,
+        "sensor_state": "HEALTHY",
+        "anomaly_score": 0.0004
+      },
+      "step_2": {
+        "cycle_step": 3,
+        "sensor_state": "QUARANTINED",
+        "anomaly_score": 0.9918
+      },
+      "step_9": {
+        "cycle_step": 11,
+        "sensor_state": "RECOVERING",
+        "anomaly_score": 0.0001
+      },
+      "step_10": {
+        "cycle_step": 15,
+        "sensor_state": "HEALTHY",
+        "anomaly_score": 0.0001
+      }
+    }
+  },
+  "disclosed_limitations": {
+    "synthetic_faults_only": true,
+    "undercovered_sensors_below_90": [
+      "PS2 (0.8824)",
+      "EPS1 (0.8409)",
+      "FS2 (0.8689)",
+      "TS2 (0.8571)",
+      "VS1 (0.6667)"
+    ],
+    "observed_uci_alert_rate_heldout_test": 0.00103
+  }
+}

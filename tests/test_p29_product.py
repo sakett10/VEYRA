@@ -84,7 +84,7 @@ def test_csv_ingestion_validation_and_mapping() -> None:
     assert res_ok.is_time_series
     assert res_ok.n_duplicate_timestamps == 1
     assert res_ok.metadata.dataset_or_upload_id == "pump_run_01"
-    assert res_ok.feature_df.shape == (1, 98)
+    assert res_ok.feature_df.shape == (1, 154)
 
 
 def test_manual_input_single_vs_timeseries_and_explanations() -> None:

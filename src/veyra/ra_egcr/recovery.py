@@ -59,12 +59,17 @@ class SequentialRecoveryMonitor:
             and np.isfinite(obs_mean)
             and np.isfinite(rec_mean)
         )
-        if valid_vals:
+        if valid_vals and not gate_rejected:
             norm_res = abs(obs_mean - rec_mean) / max(hw, 1e-12)
             # Clamp single-step contribution while quarantined/faulty so pre-recovery
             # fault magnitude does not create unbounded decay lag after true repair.
             bounded_res = (
-                min(norm_res, 2.0) if fault_prob >= self.recovery_prob_thresh else norm_res
+                min(norm_res, 2.0)
+                if (
+                    fault_prob >= self.recovery_prob_thresh
+                    or prev_state in (SensorState.QUARANTINED, SensorState.MISSING)
+                )
+                else norm_res
             )
             new_ewma = self.ewma_beta * bounded_res + (1.0 - self.ewma_beta) * float(ewma_res)
             agrees = (abs(obs_mean - rec_mean) <= hw) and (new_ewma <= self.ewma_thresh)

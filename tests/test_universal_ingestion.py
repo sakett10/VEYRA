@@ -16,6 +16,7 @@ from scipy.io import savemat
 from veyra.data.constants import PHYSICAL_CHANNELS
 from veyra.product.ingestion import (
     EXPECTED_98_FEATURE_COLS,
+    EXPECTED_154_FEATURE_COLS,
     BinaryFormatSpec,
     ingest_uploaded_files,
 )
@@ -36,8 +37,9 @@ def test_01_csv_time_series_and_98f() -> None:
     res = ingest_uploaded_files([("sensors.csv", df.to_csv(index=False).encode("utf-8"))])
     assert res.valid
     assert res.detected_formats == ["csv"]
-    assert res.feature_df.shape == (1, 98)
-    assert list(res.feature_df.columns) == EXPECTED_98_FEATURE_COLS
+    assert res.feature_df.shape == (1, 154)
+    assert list(res.feature_df.columns[:98]) == EXPECTED_98_FEATURE_COLS
+    assert list(res.feature_df.columns) == EXPECTED_154_FEATURE_COLS
 
 
 # 2. TSV and TXT delimited ingestion
@@ -243,7 +245,8 @@ def test_15_uci_native_archive_excludes_virtual_channels() -> None:
     res = ingest_uploaded_files([("uci_subset.zip", z_buf.getvalue())])
     assert res.valid
     assert res.is_preprocessed_98f
-    assert res.feature_df.shape == (3, 98)
+    assert res.feature_df.shape == (3, 154)
+    assert list(res.feature_df.columns[:98]) == EXPECTED_98_FEATURE_COLS
     assert "CE" in res.excluded_virtual_channels
     assert set(res.metadata.sensor_names) == {"PS1", "FS1"}
 
@@ -311,7 +314,8 @@ def test_20_size_limit_and_ra_egcr_pipeline_end_to_end() -> None:
     train_df = pd.DataFrame(train_rows)
 
     pipe = RAEGCRPipeline(channel_scales={ch: 1.0 for ch in PHYSICAL_CHANNELS}, random_state=42)
-    # Verify feature schema compatibility with RA-EGCR pipeline
-    assert res.feature_df.shape == (1, 98)
+    # Verify feature schema compatibility with RA-EGCR pipeline (98 stats + 56 missingness)
+    assert res.feature_df.shape == (1, 154)
+    assert list(res.feature_df.columns) == EXPECTED_154_FEATURE_COLS
     assert train_df.shape == (30, 98)
     assert pipe.random_state == 42

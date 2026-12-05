@@ -1,4 +1,4 @@
-"""VEYRA P34.2 Industrial Visual System, Responsive CSS Grid KPIs & Accessibility."""
+"""VEYRA Industrial Design System (Dark Graphite-Navy + Restrained Indigo + Semantic Badges)."""
 
 from __future__ import annotations
 
@@ -8,25 +8,37 @@ from typing import Any
 import streamlit as st
 
 PALETTE = {
-    "bg": "#F4F6F9",
-    "surface": "#FFFFFF",
-    "muted_surface": "#F0F2F5",
-    "border": "#E2E7EF",
-    "text": "#172033",
-    "muted": "#657084",
-    "primary": "#2859C5",
-    "secondary_blue": "#EAF0FE",
-    "success": "#147A52",
-    "success_bg": "#E8F5EF",
-    "warning": "#A66A00",
-    "warning_bg": "#FEF5E6",
-    "critical": "#B42318",
-    "critical_bg": "#FEECEB",
+    "bg": "#0B101B",
+    "surface": "#121926",
+    "muted_surface": "#182235",
+    "elevated": "#1E2B42",
+    "border": "#243047",
+    "text": "#EEF2F8",
+    "muted": "#9AA8C0",
+    "primary": "#6366F1",
+    "blue": "#4F8BFF",
+    "secondary_blue": "#1B2244",
+    "success": "#22C55E",
+    "success_bg": "#0F2D21",
+    "warning": "#F59E0B",
+    "warning_bg": "#33230B",
+    "critical": "#EF4444",
+    "critical_bg": "#37151B",
+    "muted_bg": "#1C2536",
+    "muted_fg": "#94A3B8",
     # Aliases for backward compatibility in charts
-    "card": "#FFFFFF",
-    "secondary": "#E2E7EF",
-    "accent": "#2859C5",
-    "healthy": "#147A52",
+    "card": "#121926",
+    "secondary": "#243047",
+    "accent": "#6366F1",
+    "healthy": "#22C55E",
+}
+
+_STATUS_ICONS: dict[str, str] = {
+    "pass": "✓",
+    "warn": "!",
+    "fail": "✕",
+    "info": "◆",
+    "muted": "○",
 }
 
 
@@ -34,23 +46,22 @@ def inject_theme_css() -> None:
     st.markdown(
         f"""
         <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
-
         html, body, .stApp {{
             background-color: {PALETTE["bg"]};
             color: {PALETTE["text"]};
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
             overflow-x: clip;
         }}
         .stApp p, .stApp label, .stApp li, .stApp span, .stApp h1, .stApp h2, .stApp h3, .stApp h4 {{
             color: {PALETTE["text"]};
         }}
         code, pre, .veyra-mono {{
-            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
+            font-family: 'Cascadia Code', 'JetBrains Mono', ui-monospace, Consolas, monospace !important;
             background-color: {PALETTE["muted_surface"]} !important;
-            color: {PALETTE["text"]} !important;
-            padding: 1px 5px;
+            color: #DCE5F8 !important;
+            padding: 1px 6px;
             border-radius: 4px;
+            border: 1px solid {PALETTE["border"]};
             overflow-wrap: anywhere;
         }}
         [data-testid="stHorizontalBlock"], [data-testid="column"] {{
@@ -64,7 +75,7 @@ def inject_theme_css() -> None:
             overflow-wrap: break-word !important;
         }}
         [data-testid="stMetricValue"] {{
-            font-size: clamp(1.1rem, 0.95rem + 0.8vw, 1.45rem) !important;
+            font-size: clamp(1.1rem, 0.95rem + 0.8vw, 1.42rem) !important;
             line-height: 1.25 !important;
         }}
         [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] * {{
@@ -75,10 +86,10 @@ def inject_theme_css() -> None:
             overflow-wrap: break-word !important;
         }}
         div.stButton > button, div.stDownloadButton > button {{
-            min-block-size: 44px;
+            min-block-size: 42px;
             block-size: auto !important;
-            padding-block: 0.45rem !important;
-            padding-inline: 0.85rem !important;
+            padding-block: 0.42rem !important;
+            padding-inline: 0.9rem !important;
             border-radius: 6px;
             font-weight: 600;
             white-space: normal !important;
@@ -93,96 +104,122 @@ def inject_theme_css() -> None:
             margin: 0 !important;
         }}
         div.stButton > button:not([kind="primary"]), div.stDownloadButton > button {{
-            background-color: {PALETTE["surface"]} !important;
+            background-color: {PALETTE["muted_surface"]} !important;
             color: {PALETTE["text"]} !important;
             border: 1px solid {PALETTE["border"]} !important;
         }}
+        div.stButton > button:not([kind="primary"]):hover, div.stDownloadButton > button:hover {{
+            background-color: {PALETTE["elevated"]} !important;
+            border-color: {PALETTE["primary"]} !important;
+        }}
         div.stButton > button[kind="primary"] {{
-            background-color: {PALETTE["primary"]};
-            color: #FFFFFF;
-            border: none;
+            background-color: {PALETTE["primary"]} !important;
+            color: #FFFFFF !important;
+            border: 1px solid #818CF8 !important;
         }}
         div.stButton > button[kind="primary"] p, div.stButton > button[kind="primary"] span {{
             color: #FFFFFF !important;
+            font-weight: 700 !important;
         }}
         [data-testid="stSidebar"] {{
-            background-color: {PALETTE["surface"]};
+            background-color: {PALETTE["surface"]} !important;
             border-inline-end: 1px solid {PALETTE["border"]};
+            overflow-x: hidden !important;
+        }}
+        [data-testid="stSidebar"] > div,
+        [data-testid="stSidebarUserContent"] {{
+            overflow-x: hidden !important;
+            max-width: 100% !important;
+        }}
+        [data-testid="stSidebar"] * {{
+            color: {PALETTE["text"]};
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }}
+        [data-testid="stFileUploader"] section {{
+            background-color: {PALETTE["muted_surface"]} !important;
+            border: 1px dashed {PALETTE["border"]} !important;
+            border-radius: 6px;
+        }}
+        [data-testid="stExpander"] {{
+            background-color: {PALETTE["surface"]} !important;
+            border: 1px solid {PALETTE["border"]} !important;
+            border-radius: 6px;
         }}
         .block-container {{
-            padding-block-start: 3.6rem;
+            padding-block-start: 3.4rem;
             padding-block-end: 2.5rem;
             padding-inline: 1.5rem;
-            max-inline-size: 1380px;
+            max-inline-size: 1420px;
         }}
         .veyra-surface {{
             background-color: {PALETTE["surface"]};
             border: 1px solid {PALETTE["border"]};
-            border-radius: 8px;
-            padding: 16px 20px;
+            border-radius: 6px;
+            padding: 15px 18px;
             margin-block-end: 14px;
             overflow-wrap: break-word;
         }}
         .veyra-muted-box {{
             background-color: {PALETTE["muted_surface"]};
             border: 1px solid {PALETTE["border"]};
-            border-radius: 8px;
+            border-radius: 6px;
             padding: 12px 16px;
             margin-block-end: 12px;
             overflow-wrap: break-word;
         }}
         .veyra-muted {{
-            color: {PALETTE["muted"]};
+            color: {PALETTE["muted"]} !important;
             font-size: 0.90rem;
-            line-height: 1.45;
+            line-height: 1.48;
         }}
         .veyra-kicker {{
             font-size: 0.74rem;
             font-weight: 700;
-            letter-spacing: 0.06em;
+            letter-spacing: 0.08em;
             text-transform: uppercase;
-            color: {PALETTE["primary"]};
+            color: #93A5FF !important;
             margin-block-end: 4px;
         }}
         .veyra-pill {{
             display: inline-block;
             padding: 3px 10px;
-            border-radius: 999px;
-            font-size: 0.78rem;
+            border-radius: 4px;
+            font-size: 0.77rem;
             font-weight: 600;
             border: 1px solid transparent;
             white-space: normal;
         }}
         .veyra-pill-pass {{
             background-color: {PALETTE["success_bg"]};
-            color: {PALETTE["success"]};
-            border-color: #B7DFCE;
+            color: {PALETTE["success"]} !important;
+            border-color: #1D5E41;
         }}
         .veyra-pill-warn {{
             background-color: {PALETTE["warning_bg"]};
-            color: {PALETTE["warning"]};
-            border-color: #F5D69B;
+            color: {PALETTE["warning"]} !important;
+            border-color: #6E4A12;
         }}
         .veyra-pill-fail {{
             background-color: {PALETTE["critical_bg"]};
-            color: {PALETTE["critical"]};
-            border-color: #F6BDB8;
+            color: {PALETTE["critical"]} !important;
+            border-color: #77252B;
         }}
         .veyra-pill-info {{
             background-color: {PALETTE["secondary_blue"]};
-            color: {PALETTE["primary"]};
-            border-color: #C3D4FA;
+            color: #A5B4FC !important;
+            border-color: #3D488F;
         }}
         .veyra-pill-muted {{
-            background-color: {PALETTE["muted_surface"]};
-            color: {PALETTE["muted"]};
+            background-color: {PALETTE["muted_bg"]};
+            color: {PALETTE["muted_fg"]} !important;
             border-color: {PALETTE["border"]};
         }}
         .veyra-stepper {{
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
             gap: 8px;
-            margin-block: 12px 18px;
+            margin-block: 10px 16px;
             inline-size: 100%;
         }}
         .veyra-step {{
@@ -199,17 +236,17 @@ def inject_theme_css() -> None:
         .veyra-step-active {{
             background-color: {PALETTE["secondary_blue"]};
             border-color: {PALETTE["primary"]};
-            color: {PALETTE["primary"]};
+            color: #C7D2FE !important;
         }}
         .veyra-step-done {{
             background-color: {PALETTE["success_bg"]};
-            border-color: #B7DFCE;
-            color: {PALETTE["success"]};
+            border-color: #1D5E41;
+            color: {PALETTE["success"]} !important;
         }}
         .veyra-kpi-wrap {{
             container-type: inline-size;
             inline-size: 100%;
-            margin-block: 6px 16px;
+            margin-block: 6px 14px;
         }}
         .veyra-kpi-grid {{
             display: grid;
@@ -220,7 +257,7 @@ def inject_theme_css() -> None:
         .veyra-kpi-card {{
             background-color: {PALETTE["surface"]};
             border: 1px solid {PALETTE["border"]};
-            border-radius: 8px;
+            border-radius: 6px;
             padding: 12px 14px;
             min-inline-size: 0;
             display: flex;
@@ -240,7 +277,7 @@ def inject_theme_css() -> None:
             overflow-wrap: break-word;
         }}
         .veyra-kpi-value {{
-            font-size: clamp(1.12rem, 0.96rem + 0.9cqi, 1.42rem);
+            font-size: clamp(1.10rem, 0.95rem + 0.85cqi, 1.38rem);
             font-weight: 700;
             color: {PALETTE["text"]} !important;
             line-height: 1.25;
@@ -257,12 +294,35 @@ def inject_theme_css() -> None:
         div[data-testid="stMetric"] {{
             background-color: {PALETTE["surface"]};
             border: 1px solid {PALETTE["border"]};
-            border-radius: 8px;
+            border-radius: 6px;
             padding: 12px 14px;
         }}
         button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible {{
             outline: 2px solid {PALETTE["primary"]} !important;
             outline-offset: 2px !important;
+        }}
+        .veyra-audit-row {{
+            display: grid;
+            grid-template-columns: 220px minmax(0, 1fr);
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+            align-items: start;
+        }}
+        .veyra-gt-row {{
+            display: grid;
+            grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr) auto minmax(0, 1.8fr);
+            gap: 10px 14px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+            align-items: start;
+        }}
+        @media (max-width: 900px) {{
+            .veyra-audit-row,
+            .veyra-gt-row {{
+                grid-template-columns: 1fr;
+                gap: 6px;
+            }}
         }}
         @media (max-width: 768px) {{
             .block-container {{
@@ -281,16 +341,14 @@ def render_kpi_grid(
     *,
     min_card_px: int = 185,
 ) -> None:
-    """Render a genuinely responsive CSS Grid of KPI cards that never truncates labels or values."""
+    """Render a responsive CSS Grid of KPI cards without label or value truncation."""
     cards_html: list[str] = []
     for item in items:
         label = html.escape(str(item.get("label", "")))
         value = html.escape(str(item.get("value", "")))
         sub = item.get("sub")
         tone = str(item.get("tone", "")).strip().lower()
-        tone_cls = (
-            f" veyra-kpi-card-{tone}" if tone in ("pass", "warn", "fail", "info") else ""
-        )
+        tone_cls = f" veyra-kpi-card-{tone}" if tone in ("pass", "warn", "fail", "info") else ""
         sub_html = f'<div class="veyra-kpi-sub">{html.escape(str(sub))}</div>' if sub else ""
         cards_html.append(
             f'<div class="veyra-kpi-card{tone_cls}" data-veyra-kpi="true">'
@@ -308,12 +366,35 @@ def render_kpi_grid(
     )
 
 
-def status_pill(label: str, tone: str = "info") -> str:
-    cls = {
-        "pass": "veyra-pill-pass",
-        "warn": "veyra-pill-warn",
-        "fail": "veyra-pill-fail",
-        "info": "veyra-pill-info",
-        "muted": "veyra-pill-muted",
-    }.get(tone, "veyra-pill-info")
-    return f'<span class="veyra-pill {cls}">{label}</span>'
+def status_pill(label: str, tone: str = "info", *, with_icon: bool = True) -> str:
+    """Render a semantic pill pairing color + symbol prefix + text label (never color alone)."""
+    norm_tone = tone if tone in ("pass", "warn", "fail", "info", "muted") else "info"
+    icon = _STATUS_ICONS[norm_tone]
+    text = f"{icon} {label}" if with_icon and not str(label).startswith(icon) else str(label)
+    return f'<span class="veyra-pill veyra-pill-{norm_tone}">{html.escape(text)}</span>'
+
+
+def execution_state_badge(state: str) -> str:
+    """Render explicit Phase 4 execution state pill (Ready | Running | Completed | Rejected | Failed)."""
+    mapping = {
+        "Ready": ("STATE: READY", "muted"),
+        "Running": ("STATE: RUNNING", "info"),
+        "Completed": ("STATE: COMPLETED", "pass"),
+        "Rejected": ("STATE: REJECTED", "warn"),
+        "Failed": ("STATE: FAILED", "fail"),
+    }
+    label, tone = mapping.get(state, (f"STATE: {state.upper()}", "muted"))
+    return status_pill(label, tone)
+
+
+def provenance_badge(kind: str) -> str:
+    """Render explicit evidence provenance pill (OBSERVED | INFERRED | RECONSTRUCTED | UNAVAILABLE | REJECTED)."""
+    mapping = {
+        "OBSERVED": ("OBSERVED", "pass"),
+        "INFERRED": ("INFERRED", "info"),
+        "RECONSTRUCTED": ("RECONSTRUCTED", "info"),
+        "UNAVAILABLE": ("UNAVAILABLE", "muted"),
+        "REJECTED": ("REJECTED", "fail"),
+    }
+    label, tone = mapping.get(kind.upper(), (kind.upper(), "muted"))
+    return status_pill(label, tone)

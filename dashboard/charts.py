@@ -1,4 +1,4 @@
-"""Reusable Plotly visualization builders for the VEYRA P34 Industrial Dashboard."""
+"""Reusable dark-theme Plotly visualization builders for the VEYRA Industrial Workstation."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from veyra.product.real_data import CHANNEL_UNITS
 
 
 def _style_fig(
-    fig: go.Figure, title: str, x_title: str, y_title: str, height: int = 380
+    fig: go.Figure, title: str, x_title: str, y_title: str, height: int = 360
 ) -> go.Figure:
     fig.update_layout(
         title={
@@ -30,21 +30,36 @@ def _style_fig(
         plot_bgcolor=PALETTE["surface"],
         font={
             "color": PALETTE["text"],
-            "family": "Inter, -apple-system, Segoe UI, sans-serif",
+            "family": "Segoe UI, -apple-system, sans-serif",
             "size": 12,
         },
         legend={
             "orientation": "h",
             "yanchor": "top",
-            "y": -0.28,
+            "y": -0.26,
             "xanchor": "left",
             "x": 0,
+            "font": {"color": PALETTE["text"]},
         },
-        margin={"l": 52, "r": 20, "t": 54, "b": 96},
+        margin={"l": 56, "r": 22, "t": 54, "b": 92},
         hovermode="x unified",
     )
-    fig.update_xaxes(showgrid=True, gridcolor=PALETTE["border"], zeroline=False)
-    fig.update_yaxes(showgrid=True, gridcolor=PALETTE["border"], zeroline=False)
+    fig.update_xaxes(
+        showgrid=True,
+        gridcolor=PALETTE["border"],
+        zeroline=False,
+        linecolor=PALETTE["border"],
+        tickfont={"color": PALETTE["muted"]},
+        title_font={"color": PALETTE["muted"]},
+    )
+    fig.update_yaxes(
+        showgrid=True,
+        gridcolor=PALETTE["border"],
+        zeroline=False,
+        linecolor=PALETTE["border"],
+        tickfont={"color": PALETTE["muted"]},
+        title_font={"color": PALETTE["muted"]},
+    )
     return fig
 
 
@@ -65,10 +80,66 @@ def plot_representative_waveform(values: list[float | None], sensor: str, raw_le
         )
     return _style_fig(
         fig,
-        f"Representative Cycle Waveform: {sensor} (downsampled to {len(values)} pts from {raw_len})",
+        f"Representative Cycle Waveform: {sensor} ({len(values)} pts displayed / {raw_len} raw)",
         "Cycle Time (s)",
         f"{sensor} ({unit})",
         height=300,
+    )
+
+
+def plot_waveform_comparison(
+    orig_wf: np.ndarray,
+    corr_wf: np.ndarray,
+    sensor: str,
+    fault_label: str,
+) -> go.Figure:
+    """Compare original vs. fault-injected raw UCI waveform in Recovery Studio Step 3."""
+    unit = CHANNEL_UNITS.get(sensor, "units")
+    n = max(len(orig_wf), len(corr_wf))
+    step = max(1, n // 600)
+    idx = np.arange(0, n, step)
+    x = np.linspace(0.0, 60.0, num=n)[idx]
+    orig_sub = orig_wf[idx] if len(orig_wf) == n else orig_wf
+    corr_sub = corr_wf[idx] if len(corr_wf) == n else corr_wf
+
+    fig = go.Figure()
+    fig.add_trace(
+        go.Scatter(
+            x=x,
+            y=orig_sub,
+            mode="lines",
+            name="Original Healthy Waveform",
+            line={"color": PALETTE["success"], "width": 2},
+            connectgaps=False,
+        )
+    )
+    if np.isfinite(corr_sub).any():
+        fig.add_trace(
+            go.Scatter(
+                x=x,
+                y=corr_sub,
+                mode="lines",
+                name=f"Corrupted Waveform ({fault_label})",
+                line={"color": PALETTE["critical"], "width": 1.8, "dash": "dot"},
+                connectgaps=False,
+            )
+        )
+    else:
+        fig.add_annotation(
+            x=30.0,
+            y=float(np.nanmean(orig_sub)) if np.isfinite(orig_sub).any() else 0.0,
+            text="100% NaN Dropout — All corrupted waveform samples missing",
+            showarrow=False,
+            bgcolor=PALETTE["critical_bg"],
+            bordercolor=PALETTE["critical"],
+            font={"color": PALETTE["critical"], "size": 12},
+        )
+    return _style_fig(
+        fig,
+        f"Raw Cycle Waveform Perturbation: {sensor} ({fault_label})",
+        "Cycle Time (s)",
+        f"{sensor} ({unit})",
+        height=310,
     )
 
 
@@ -86,7 +157,7 @@ def plot_cycle_trend(feature_df: pd.DataFrame, sensor: str) -> go.Figure:
                     x=np.concatenate([x, x[::-1]]),
                     y=np.concatenate([feature_df[col_max].to_numpy(), feature_df[col_min].to_numpy()[::-1]]),
                     fill="toself",
-                    fillcolor="rgba(40, 89, 197, 0.12)",
+                    fillcolor="rgba(76, 141, 255, 0.14)",
                     line={"color": "rgba(255,255,255,0)"},
                     name="Cycle min–max envelope",
                     hoverinfo="skip",
@@ -98,7 +169,7 @@ def plot_cycle_trend(feature_df: pd.DataFrame, sensor: str) -> go.Figure:
                 y=feature_df[col_mean],
                 mode="lines",
                 name=f"{sensor} cycle mean",
-                line={"color": PALETTE["primary"], "width": 1.8},
+                line={"color": PALETTE["primary"], "width": 2},
             )
         )
     return _style_fig(
@@ -107,6 +178,51 @@ def plot_cycle_trend(feature_df: pd.DataFrame, sensor: str) -> go.Figure:
         "Cycle Index",
         f"{sensor} ({unit})",
         height=300,
+    )
+
+
+def plot_evidence_state_distribution(state_counts: dict[str, int]) -> go.Figure:
+    """Clean horizontal bar chart of the 7-state evidence classification across 14 sensors."""
+    order = [
+        "PRESENT_AND_HEALTHY",
+        "PRESENT_AND_SUSPECT",
+        "PRESENT_AND_DEGRADED",
+        "PRESENT_AND_QUARANTINED",
+        "INSUFFICIENT_EVIDENCE",
+        "PRESENT_BUT_INVALID",
+        "MISSING_FROM_UPLOAD",
+    ]
+    colors = {
+        "PRESENT_AND_HEALTHY": PALETTE["success"],
+        "PRESENT_AND_SUSPECT": PALETTE["warning"],
+        "PRESENT_AND_DEGRADED": "#F59E0B",
+        "PRESENT_AND_QUARANTINED": PALETTE["critical"],
+        "INSUFFICIENT_EVIDENCE": "#8B9BB4",
+        "PRESENT_BUT_INVALID": PALETTE["critical"],
+        "MISSING_FROM_UPLOAD": "#5C6D8A",
+    }
+    labels = [s for s in order if state_counts.get(s, 0) > 0]
+    if not labels:
+        labels = ["PRESENT_AND_HEALTHY"]
+    vals = [state_counts.get(s, 0) for s in labels]
+    bar_colors = [colors[s] for s in labels]
+    fig = go.Figure(
+        go.Bar(
+            x=vals,
+            y=labels,
+            orientation="h",
+            marker_color=bar_colors,
+            text=vals,
+            textposition="auto",
+        )
+    )
+    fig.update_xaxes(range=[0, max(14, max(vals) + 1)], dtick=2)
+    return _style_fig(
+        fig,
+        "14-Sensor Evidence State Distribution (Active Cycle)",
+        "Sensor Count",
+        "Evidence State",
+        height=280,
     )
 
 
@@ -121,7 +237,9 @@ def plot_reliability_comparison(exp_df: pd.DataFrame) -> go.Figure:
     }
     if sub.empty:
         fig = go.Figure()
-        return _style_fig(fig, "Per-Sensor Reliability (Unavailable)", "Physical Sensor", "Reliability [0, 1]", height=300)
+        return _style_fig(
+            fig, "Per-Sensor Heuristic Reliability (Unavailable)", "Physical Sensor", "Score [0, 1]", height=300
+        )
     color_col = "evidence_state" if "evidence_state" in sub.columns else "detected_status"
     fig = px.bar(
         sub,
@@ -134,7 +252,7 @@ def plot_reliability_comparison(exp_df: pd.DataFrame) -> go.Figure:
     fig.update_yaxes(range=[0.0, 1.05])
     return _style_fig(
         fig,
-        "Per-Sensor Heuristic Reliability Score (Uploaded Valid Channels Only)",
+        "Per-Sensor Heuristic Reliability Score (Valid Uploaded Channels)",
         "Physical Sensor",
         "Heuristic Reliability Score [0, 1]",
         height=340,
@@ -145,7 +263,7 @@ def plot_uncertainty_intervals_by_sensor(
     exp_df: pd.DataFrame,
     scales: dict[str, float] | None = None,
 ) -> go.Figure:
-    """Plot observed vs inferred values normalized by training channel scale (never plotting y=0 for missing/rejected)."""
+    """Plot observed vs inferred values normalized by training channel scale."""
     fig = go.Figure()
     obs = exp_df[(exp_df["detected_status"] == "OBSERVED") & exp_df["original_observed_value"].notna()].copy()
     inf = exp_df[exp_df["reconstruction_available"] & exp_df["reconstructed_value"].notna()].copy()
@@ -183,7 +301,7 @@ def plot_uncertainty_intervals_by_sensor(
                 error_y={"type": "data", "array": hw, "visible": True, "color": PALETTE["primary"]},
                 mode="markers",
                 marker={"color": PALETTE["primary"], "symbol": "diamond", "size": 10},
-                name="Inferred (±conformal half-width)",
+                name="Inferred (±90% conformal half-width)",
                 customdata=np.stack([inf["reconstructed_value"], inf["unit"]], axis=1),
                 hovertemplate="%{x}: %{customdata[0]:.3f} %{customdata[1]}<extra>Reconstructed</extra>",
             )
@@ -236,7 +354,7 @@ def plot_single_sensor_multicycle(
                     x=x[masks],
                     y=hi_full[masks],
                     mode="markers",
-                    marker={"size": 4, "color": "rgba(40, 89, 197, 0.35)"},
+                    marker={"size": 5, "color": "rgba(76, 141, 255, 0.45)"},
                     name="90% Conformal Upper",
                 )
             )
@@ -245,7 +363,7 @@ def plot_single_sensor_multicycle(
                     x=x[masks],
                     y=lo_full[masks],
                     mode="markers",
-                    marker={"size": 4, "color": "rgba(40, 89, 197, 0.35)"},
+                    marker={"size": 5, "color": "rgba(76, 141, 255, 0.45)"},
                     name="90% Conformal Lower",
                 )
             )
@@ -254,16 +372,67 @@ def plot_single_sensor_multicycle(
                 x=x[masks],
                 y=rec_vals[masks],
                 mode="markers",
-                marker={"symbol": "diamond", "size": 8, "color": PALETTE["primary"]},
-                name="Accepted/Degraded Reconstruction",
+                marker={"symbol": "diamond", "size": 9, "color": PALETTE["primary"]},
+                name="Accepted / Degraded Reconstruction",
             )
         )
     return _style_fig(
         fig,
-        f"Multi-Cycle Signal & Reconstruction: {sensor}",
+        f"Time-Series History, Anomaly Flagging & Reconstruction: {sensor}",
         "Cycle Index",
         f"{sensor} ({unit})",
         height=350,
+    )
+
+
+def plot_sensor_detector_history(
+    res: object,
+    sensor: str,
+    threshold_c: float,
+) -> go.Figure:
+    """Plot uncalibrated detector anomaly score across cycles vs. calibrated threshold tau_c."""
+    scores = res.detector_probs[sensor].to_numpy(dtype=float)
+    x = np.arange(len(scores))
+    masks = res.detector_masks[sensor].to_numpy(dtype=bool)
+    fig = go.Figure()
+    fig.add_trace(
+        go.Scatter(
+            x=x,
+            y=scores,
+            mode="lines+markers" if len(x) <= 50 else "lines",
+            name="Detector Anomaly Score (Uncalibrated)",
+            line={"color": PALETTE["primary"], "width": 2},
+        )
+    )
+    if masks.any():
+        fig.add_trace(
+            go.Scatter(
+                x=x[masks],
+                y=scores[masks],
+                mode="markers",
+                marker={"color": PALETTE["critical"], "size": 9, "symbol": "x"},
+                name="Flagged Anomaly Cycle",
+            )
+        )
+    fig.add_hline(
+        y=threshold_c,
+        line_dash="dash",
+        line_color=PALETTE["critical"],
+        annotation_text=f"Calibrated tau_c = {threshold_c:.2f}",
+    )
+    fig.add_hline(
+        y=0.50 * threshold_c,
+        line_dash="dot",
+        line_color=PALETTE["warning"],
+        annotation_text=f"Suspect band (0.50*tau_c = {0.50 * threshold_c:.2f})",
+    )
+    fig.update_yaxes(range=[-0.02, 1.06])
+    return _style_fig(
+        fig,
+        f"Detector Anomaly Score vs. Threshold History: {sensor}",
+        "Cycle Index",
+        "Anomaly Score [0, 1]",
+        height=300,
     )
 
 
@@ -277,12 +446,12 @@ def plot_original_timeseries(
             x=series_df[x_col],
             y=series_df[f"{sensor}_mean"],
             mode="lines+markers",
-            name=f"Original {sensor} ({unit})",
+            name=f"Observed {sensor} ({unit})",
             line={"color": PALETTE["primary"], "width": 2},
             connectgaps=False,
         )
     )
-    return _style_fig(fig, f"Original Sensor Signal: {sensor}", "Time / Cycle Step", f"{sensor} ({unit})")
+    return _style_fig(fig, f"Episode Sensor Trajectory: {sensor}", "Time / Cycle Step", f"{sensor} ({unit})")
 
 
 def plot_observed_vs_reconstructed(
@@ -320,7 +489,7 @@ def plot_observed_vs_reconstructed(
                 mode="lines+markers",
                 marker={"symbol": "diamond", "size": 7},
                 name="Inferred Reconstruction",
-                line={"color": PALETTE["primary"], "width": 2},
+                line={"color": PALETTE["success"], "width": 2},
             )
         )
     if "lower" in seq_df.columns and "upper" in seq_df.columns:
@@ -332,7 +501,7 @@ def plot_observed_vs_reconstructed(
                     x=pd.concat([sub[x_col], sub[x_col].iloc[::-1]]),
                     y=pd.concat([sub["upper"], sub["lower"].iloc[::-1]]),
                     fill="toself",
-                    fillcolor="rgba(40, 89, 197, 0.14)",
+                    fillcolor="rgba(46, 204, 143, 0.16)",
                     line={"color": "rgba(255,255,255,0)"},
                     name="90% Conformal Interval",
                     hoverinfo="skip",
