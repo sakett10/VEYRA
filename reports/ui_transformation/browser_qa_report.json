@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-05T06:09:50.427Z",
-  "appUrl": "http://127.0.0.1:8501",
+  "timestamp": "2026-12-05T18:30:55.729Z",
+  "appUrl": "http://127.0.0.1:8504",
   "totalChecks": 10,
   "passedChecks": 10,
   "checks": [
@@ -10,9 +10,9 @@
       "detail": "bgColor=rgb(11, 16, 27)"
     },
     {
-      "name": "overview_after_completed_run",
+      "name": "analyze_and_results_completed_run",
       "ok": true,
-      "detail": "Overview loads UCI sample, executes RA-EGCR, displays COMPLETED state and provenance breakdown"
+      "detail": "Analyze 4-step workflow executes RA-EGCR and Results & Explanation displays sensor table & provenance"
     },
     {
       "name": "sensor_intelligence_modality_and_inspection",
@@ -58,9 +58,35 @@
   "responsiveResults": [
     {
       "route": "Overview",
-      "viewport": "1600x1000",
-      "innerWidth": 1600,
-      "scrollWidth": 1600,
+      "viewport": "1920x1080",
+      "innerWidth": 1920,
+      "scrollWidth": 1920,
+      "bgColor": "rgb(11, 16, 27)",
+      "docOverflow": false,
+      "headerOverlap": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": [],
+      "tableIssues": []
+    },
+    {
+      "route": "Analyze",
+      "viewport": "1920x1080",
+      "innerWidth": 1920,
+      "scrollWidth": 1920,
+      "bgColor": "rgb(11, 16, 27)",
+      "docOverflow": false,
+      "headerOverlap": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": [],
+      "tableIssues": []
+    },
+    {
+      "route": "Results & Explanation",
+      "viewport": "1920x1080",
+      "innerWidth": 1920,
+      "scrollWidth": 1920,
       "bgColor": "rgb(11, 16, 27)",
       "docOverflow": false,
       "headerOverlap": false,
@@ -71,9 +97,9 @@
     },
     {
       "route": "Recovery Studio",
-      "viewport": "1600x1000",
-      "innerWidth": 1600,
-      "scrollWidth": 1600,
+      "viewport": "1920x1080",
+      "innerWidth": 1920,
+      "scrollWidth": 1920,
       "bgColor": "rgb(11, 16, 27)",
       "docOverflow": false,
       "headerOverlap": false,
@@ -84,6 +110,84 @@
     },
     {
       "route": "Overview",
+      "viewport": "1440x900",
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "bgColor": "rgb(11, 16, 27)",
+      "docOverflow": false,
+      "headerOverlap": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": [],
+      "tableIssues": []
+    },
+    {
+      "route": "Analyze",
+      "viewport": "1440x900",
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "bgColor": "rgb(11, 16, 27)",
+      "docOverflow": false,
+      "headerOverlap": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": [],
+      "tableIssues": []
+    },
+    {
+      "route": "Results & Explanation",
+      "viewport": "1440x900",
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "bgColor": "rgb(11, 16, 27)",
+      "docOverflow": false,
+      "headerOverlap": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": [],
+      "tableIssues": []
+    },
+    {
+      "route": "Recovery Studio",
+      "viewport": "1440x900",
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "bgColor": "rgb(11, 16, 27)",
+      "docOverflow": false,
+      "headerOverlap": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": [],
+      "tableIssues": []
+    },
+    {
+      "route": "Overview",
+      "viewport": "1366x768",
+      "innerWidth": 1366,
+      "scrollWidth": 1366,
+      "bgColor": "rgb(11, 16, 27)",
+      "docOverflow": false,
+      "headerOverlap": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": [],
+      "tableIssues": []
+    },
+    {
+      "route": "Analyze",
+      "viewport": "1366x768",
+      "innerWidth": 1366,
+      "scrollWidth": 1366,
+      "bgColor": "rgb(11, 16, 27)",
+      "docOverflow": false,
+      "headerOverlap": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": [],
+      "tableIssues": []
+    },
+    {
+      "route": "Results & Explanation",
       "viewport": "1366x768",
       "innerWidth": 1366,
       "scrollWidth": 1366,
@@ -122,6 +226,32 @@
       "tableIssues": []
     },
     {
+      "route": "Analyze",
+      "viewport": "1024x768",
+      "innerWidth": 1024,
+      "scrollWidth": 1024,
+      "bgColor": "rgb(11, 16, 27)",
+      "docOverflow": false,
+      "headerOverlap": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": [],
+      "tableIssues": []
+    },
+    {
+      "route": "Results & Explanation",
+      "viewport": "1024x768",
+      "innerWidth": 1024,
+      "scrollWidth": 1024,
+      "bgColor": "rgb(11, 16, 27)",
+      "docOverflow": false,
+      "headerOverlap": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": [],
+      "tableIssues": []
+    },
+    {
       "route": "Recovery Studio",
       "viewport": "1024x768",
       "innerWidth": 1024,
@@ -148,6 +278,32 @@
       "tableIssues": []
     },
     {
+      "route": "Analyze",
+      "viewport": "768x1024",
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "bgColor": "rgb(11, 16, 27)",
+      "docOverflow": false,
+      "headerOverlap": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": [],
+      "tableIssues": []
+    },
+    {
+      "route": "Results & Explanation",
+      "viewport": "768x1024",
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "bgColor": "rgb(11, 16, 27)",
+      "docOverflow": false,
+      "headerOverlap": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": [],
+      "tableIssues": []
+    },
+    {
       "route": "Recovery Studio",
       "viewport": "768x1024",
       "innerWidth": 768,
@@ -162,6 +318,32 @@
     },
     {
       "route": "Overview",
+      "viewport": "390x844",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "bgColor": "rgb(11, 16, 27)",
+      "docOverflow": false,
+      "headerOverlap": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": [],
+      "tableIssues": []
+    },
+    {
+      "route": "Analyze",
+      "viewport": "390x844",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "bgColor": "rgb(11, 16, 27)",
+      "docOverflow": false,
+      "headerOverlap": false,
+      "kpiIssues": [],
+      "buttonIssues": [],
+      "plotlyIssues": [],
+      "tableIssues": []
+    },
+    {
+      "route": "Results & Explanation",
       "viewport": "390x844",
       "innerWidth": 390,
       "scrollWidth": 390,

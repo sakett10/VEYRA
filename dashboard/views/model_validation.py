@@ -235,9 +235,9 @@ def render_model_validation(system: dict[str, Any]) -> None:
                 "sub": "All detected (n=615) / TP-only (n=576)",
             },
             {
-                "label": "Undercovered (< 0.90)",
+                "label": "Below nominal (< 0.90)",
                 "value": f"{len(summ['undercovered_sensors'])} / 14",
-                "sub": "Disclosed below & never test-tuned",
+                "sub": "Observed point estimates; only VS1 significant",
                 "tone": "warn" if summ["undercovered_sensors"] else "pass",
             },
         ],
@@ -245,9 +245,13 @@ def render_model_validation(system: dict[str, Any]) -> None:
     )
     if summ["undercovered_sensors"]:
         st.warning(
-            f"Known per-sensor undercoverage on test_df (n=615 detected faults): "
-            f"{', '.join(summ['undercovered_sensors'])} — driven by small per-regime calibration cells "
-            "(38/42 cells with n_g < 20) and cross-group shift on VS1."
+            f"Per-sensor conformal coverage on test_df (n=615 detected faults) falls below the 0.90 "
+            f"target on point estimate for: {', '.join(summ['undercovered_sensors'])}. "
+            "Only VS1 (0.6667, n=36, Wilson 95% CI [0.503, 0.798], exact binomial p=0.0001) is "
+            "statistically below nominal; the other four have intervals containing 0.90 "
+            "(p=0.15-0.45) and are not distinguishable from nominal at n=34-61. Driven by small "
+            "per-regime calibration cells (38/42 cells with n_g < 20) plus cross-group shift on "
+            "VS1; quantiles remain intentionally untuned on test data."
         )
 
     if "per_sensor" in arts:
@@ -306,7 +310,7 @@ def render_model_validation(system: dict[str, Any]) -> None:
         "<ul>"
         "<li><b>Synthetic sensor-fault ground truth:</b> UCI ID 447 provides native equipment condition labels only; all labelled sensor-fault precision, recall, MAE, and coverage metrics evaluate controlled software-injected perturbations.</li>"
         "<li><b>Uncalibrated detector &amp; reliability scores:</b> Tree anomaly scores and heuristic reliability weights lie in [0, 1] and are not calibrated probabilities.</li>"
-        "<li><b>Per-sensor conformal undercoverage:</b> VS1 (0.6667), EPS1 (0.8409), TS2 (0.8571), FS2 (0.8689), and PS2 (0.8824) remain below 0.90 on test_df and remain intentionally untuned on test data.</li>"
+        "<li><b>Per-sensor conformal coverage:</b> five channels sit below 0.90 on the test_df point estimate — VS1 (0.6667, n=36), EPS1 (0.8409, n=44), TS2 (0.8571, n=42), FS2 (0.8689, n=61), PS2 (0.8824, n=34). Only VS1 is statistically below nominal (Wilson 95% CI [0.503, 0.798], exact binomial p=0.0001); the other four have intervals containing 0.90 and cannot be distinguished from nominal at these sample sizes. Quantiles remain intentionally untuned on test data.</li>"
         "<li><b>Lower-recall fault patterns:</b> Frozen (0.5596) and clipping (0.5575) test recall remain lower on narrow-variance channels, and PS4 is natively zero-variance on 1,238/2,205 cycles.</li>"
         "</ul></div>",
         unsafe_allow_html=True,

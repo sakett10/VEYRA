@@ -4,13 +4,11 @@ from __future__ import annotations
 
 import gzip
 import io
-import json
 import tarfile
 import zipfile
 
 import numpy as np
 import pandas as pd
-import pytest
 from scipy.io import savemat
 
 from veyra.data.constants import PHYSICAL_CHANNELS
@@ -73,11 +71,11 @@ def test_04_json_jsonl_and_xml_security() -> None:
     assert res_jsonl.valid and res_jsonl.detected_formats == ["jsonl"]
 
     xml_ok = (
-        "<records>"
-        "<row><timestamp>0.0</timestamp><PS1>100.0</PS1><FS1>5.0</FS1></row>"
-        "<row><timestamp>0.1</timestamp><PS1>101.0</PS1><FS1>5.1</FS1></row>"
-        "</records>"
-    ).encode("utf-8")
+        b"<records>"
+        b"<row><timestamp>0.0</timestamp><PS1>100.0</PS1><FS1>5.0</FS1></row>"
+        b"<row><timestamp>0.1</timestamp><PS1>101.0</PS1><FS1>5.1</FS1></row>"
+        b"</records>"
+    )
     res_xml = ingest_uploaded_files([("data.xml", xml_ok)])
     assert res_xml.valid and res_xml.detected_formats == ["xml"]
 

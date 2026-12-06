@@ -14,15 +14,22 @@ VEYRA is an evidence-gated research prototype built for competition evaluation o
 - All labelled fault-detection Precision (`0.9366`), Recall (`0.8834`), F1 (`0.9092`), Non-Faulty Channel FAR (`0.00356`), separated reconstruction MAE (`0.0246` TP / `0.0287` Oracle), and Recovery Studio scenarios evaluate **software-injected synthetic faults** on held-out UCI test cycles.
 - Raw UCI dataset alerts (`5 / 4,872 = 0.00103` on the held-out `test` split across `348` cycles; `13 / 30,870 = 0.00042` across all `2,205` cycles containing `84.2%` in-sample train/val cycles) are reported strictly as **observed unlabelled alert rates**, never as verified false-positive rates.
 
-## 3. Empirical Per-Sensor Conformal Undercoverage (`5 / 14` Channels)
-While overall split-conformal coverage (`alpha = 0.10`, calibrated strictly on `val_df`) exceeds the `90%` nominal target (`Macro = 0.9158`, `Micro pooled = 0.9187` [`565/615`], `TP-only = 0.9375` [`540/576`]), **5 individual channels remain below `90%` on held-out `test_df`**:
-- `VS1`: `0.6667` (`n = 36`, affected by `8` false-positive rows vs `0.8571` TP-only; vibration has no same-modality peer)
-- `EPS1`: `0.8409` (`n = 44`)
-- `TS2`: `0.8571` (`n = 42`)
-- `FS2`: `0.8689` (`n = 61`)
-- `PS2`: `0.8824` (`n = 34`)
+## 3. Empirical Per-Sensor Conformal Coverage (`5 / 14` Below Nominal on Point Estimate, `1` Statistically Established)
+While overall split-conformal coverage (`alpha = 0.10`, calibrated strictly on `val_df`) exceeds the `90%` nominal target (`Macro = 0.9158`, `Micro pooled = 0.9187` [`565/615`], `TP-only = 0.9375` [`540/576`]), on held-out `test_df` **`5` of `14` channels sit below `90%` on point estimate**. Per-channel `n` is small (`28–61` detections), so those point estimates carry wide sampling error. Wilson `95%` intervals and an exact one-sided binomial test against `p = 0.90` separate an **observed** shortfall from an **established** one:
 
-**Root Cause:** Finite-sample validation partitioning after parent-cycle deduplication leaves `38 / 42` `(regime, sensor)` calibration cells with `n_g < 20` (`6/42` sparse `< 9`), plus cross-group vibration shift on `VS1`. Conformal quantiles were **not** retuned on `test_df` to preserve strict zero-leakage validity; all 5 channels are disclosed dynamically in the UI.
+| Sensor | `n` | Observed coverage | Wilson `95%` CI | Exact `p` (`H1: p < 0.90`) | Statistically below nominal? |
+|---|---:|---:|---|---:|---|
+| `VS1` | `36` | **`0.6667`** | `[0.503, 0.798]` | `0.0001` | **Yes** |
+| `EPS1` | `44` | `0.8409` | `[0.706, 0.921]` | `0.1456` | No |
+| `TS2` | `42` | `0.8571` | `[0.722, 0.933]` | `0.2396` | No |
+| `FS2` | `61` | `0.8689` | `[0.762, 0.932]` | `0.2630` | No |
+| `PS2` | `34` | `0.8824` | `[0.734, 0.953]` | `0.4462` | No |
+
+The remaining `9` channels are at or above nominal and are listed here rather than omitted: `PS1 1.0000` (`n = 46`), `PS3 1.0000` (`n = 44`), `FS1 1.0000` (`n = 39`), `TS4 0.9737` (`n = 38`), `PS5 0.9649` (`n = 57`), `PS6 0.9600` (`n = 50`), `PS4 0.9375` (`n = 32`), `TS1 0.9348` (`n = 46`), `TS3 0.9348` (`n = 46`). The three channels at `1.0000` are **conservative** rather than exactly calibrated.
+
+**Correct reading.** Only `VS1` is demonstrably undercovered: `0.6667` (`24/36`) against a `0.90` target is a `0.233` shortfall whose interval excludes `0.90` by a wide margin. `EPS1`, `TS2`, `FS2` and `PS2` are **observed** shortfalls that cannot be distinguished from nominal at these sample sizes — each interval contains `0.90` and none reaches `p < 0.05`. "5/14 undercovered" is therefore a disclosure of point estimates, not a statistical finding, and the evidence does not establish that the calibration procedure is broken for those four channels.
+
+**Root Cause (`VS1`):** Finite-sample validation partitioning after parent-cycle deduplication leaves `38 / 42` `(regime, sensor)` calibration cells with `n_g < 20` (`6/42` sparse `< 9`), plus a genuine cross-group vibration shift on `VS1`. `VS1` also carries the **widest** normalised interval of all `14` channels (`norm_width = 0.8775`) on the **smallest** channel scale (`0.083`), so its shortfall is a **scale-model underestimate**, not an under-sized quantile. Conformal quantiles were **not** retuned on `test_df` to preserve strict zero-leakage validity; all five point-estimate shortfalls are disclosed dynamically in the UI alongside their `n`.
 
 ## 4. Fault-Family & Low-Contrast Sensitivity Boundaries
 - **Test-set fault families (`p34_2_fault_family_metrics.csv`):** Frozen (`0.5596` recall) and clipping (`0.5575` recall) show lower detection recall on channels with narrow native cycle variance, while `PS4` is natively zero-variance (`std == 0.0`) on `1,238 / 2,205` cycles and intentionally guarded against false freeze alarms.

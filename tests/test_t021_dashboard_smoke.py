@@ -18,18 +18,17 @@ def test_dashboard_apptest_renders_and_interacts_without_errors() -> None:
     assert not at.exception, f"Startup exception: {at.exception}"
     assert not at.error, f"Startup error banner: {at.error}"
 
-    # 1. Opens on Overview with 5-item workstation navigation
+    # 1. Opens on Overview with 3-item primary navigation + Advanced Laboratory
     nav = at.sidebar.radio[0]
     assert list(nav.options) == [
         "Overview",
-        "Sensor Intelligence",
-        "Recovery Studio",
-        "Model Validation",
-        "Evidence & Audit",
+        "Analyze",
+        "Results & Explanation",
     ]
     assert nav.value == "Overview"
 
-    # 2. Load UCI sample dataset -> Analyse Dataset
+    # 2. Navigate to Analyze -> Load UCI sample dataset -> Analyse Dataset
+    at.sidebar.radio[0].set_value("Analyze").run(timeout=60)
     btn_uci = [b for b in at.button if b.key == "btn_load_uci"][0]
     btn_uci.click().run(timeout=60)
     assert not at.exception
@@ -41,14 +40,18 @@ def test_dashboard_apptest_renders_and_interacts_without_errors() -> None:
     assert not at.error
     assert "veyra_analysis" in at.session_state
 
-    # 3. Switch across Sensor Intelligence, Model Validation, and Evidence & Audit
-    for page in ("Sensor Intelligence", "Model Validation", "Evidence & Audit"):
-        at.sidebar.radio[0].set_value(page).run(timeout=60)
+    # 3. Switch to Results & Explanation, then Advanced Laboratory views
+    at.sidebar.radio[0].set_value("Results & Explanation").run(timeout=60)
+    assert not at.exception
+    assert not at.error
+
+    for page in ("Sensor Intelligence", "Model Validation", "Evidence Audit"):
+        at.sidebar.radio[1].set_value(page).run(timeout=60)
         assert not at.exception, f"{page} exception: {at.exception}"
         assert not at.error, f"{page} error: {at.error}"
 
     # 4. Switch to Recovery Studio & test Guided Demo Next/Restart
-    at.sidebar.radio[0].set_value("Recovery Studio").run(timeout=60)
+    at.sidebar.radio[1].set_value("Recovery Studio").run(timeout=60)
     assert not at.exception, f"Recovery Studio exception: {at.exception}"
     assert not at.error, f"Recovery Studio error: {at.error}"
 

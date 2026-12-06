@@ -401,9 +401,10 @@ def build_sensor_explanations(
                         f"detector score={p_fault:.3f} < threshold={det_thresh:.3f})"
                     )
                     just = (
-                        f"{ch} ({mod}) observed at {orig_val:.3f} {unit} is below single-cycle fault "
-                        f"threshold ({det_thresh:.3f}), but remains in {rec_state} pending sequential "
-                        f"recovery validation (reliability score={rel:.3f}, regime={reg_id})."
+                        f"{ch} ({mod}) observed at {orig_val:.3f} {unit} has detector anomaly score "
+                        f"{p_fault:.3f} (< single-cycle fault threshold {det_thresh:.3f}), "
+                        f"but remains in {rec_state} pending sequential recovery validation "
+                        f"(raw reliability weight={rel:.3f}, regime={reg_id})."
                     )
                 elif ev_enum == SensorEvidenceState.PRESENT_AND_DEGRADED:
                     status = str(SensorDisplayStatus.DEGRADED)
@@ -506,15 +507,22 @@ def build_sensor_explanations(
         rec_avail = bool(np.isfinite(rec_raw) and gate_dec != "REJECT")
         rec_val = rec_raw if rec_avail else None
 
+        score_cmp = (
+            f"detector anomaly score={p_fault:.3f} >= calibrated threshold={det_thresh:.3f}"
+            if p_fault >= det_thresh
+            else f"flagged by plausibility guard (detector anomaly score={p_fault:.3f} < calibrated threshold={det_thresh:.3f})"
+        )
         hyp = (
             "Missing sensor signal"
             if orig_val is None
-            else (
-                f"Cross-modal anomaly / divergence "
-                f"(detector score={p_fault:.3f} >= threshold={det_thresh:.3f})"
-            )
+            else f"Cross-modal anomaly / divergence ({score_cmp})"
         )
-        conflicts = [f"Faulty/unavailable channels: {[c for c in faulty_all if c != ch]}"]
+        other_faulty = [c for c in faulty_all if c != ch]
+        conflicts = [
+            f"Other faulty/unavailable peer channels: {other_faulty}"
+            if other_faulty
+            else "Other faulty/unavailable peer channels: none (isolated single-sensor fault)"
+        ]
         is_singleton = ch in ("EPS1", "VS1")
         if is_singleton:
             conflicts.append(
@@ -556,21 +564,20 @@ def build_sensor_explanations(
             status = str(SensorDisplayStatus.DEGRADED)
             abst_reason = None
             just = (
-                f"{ch} ({mod}) was classified as DEGRADED "
-                f"(detector score={p_fault:.3f} >= threshold={det_thresh:.3f}). "
+                f"{ch} ({mod}) was classified as DEGRADED ({score_cmp}). "
                 f"Cross-modal reconstruction ({rec_val:.3f} {unit}, "
                 f"90% interval [{lo:.3f}, {hi:.3f}]) "
-                f"was accepted with reduced trust (reliability score={rel:.3f}) due to: "
+                f"was accepted with reduced trust (post-reconstruction reliability weight={rel:.3f}) due to: "
                 f"{'; '.join(conflicts) if conflicts else 'elevated uncertainty width'}."
             )
         else:
             status = str(SensorDisplayStatus.INFERRED)
             abst_reason = None
             just = (
-                f"{ch} ({mod}) diverged from cross-modal expectations "
-                f"(detector score={p_fault:.3f} >= threshold={det_thresh:.3f}). "
-                f"Reconstruction ({rec_val:.3f} {unit}, 90% interval [{lo:.3f}, {hi:.3f}]) "
-                f"was ACCEPTED using {len(supp_peers)} supporting sensors across {supp_mods}."
+                f"{ch} ({mod}) diverged from cross-modal expectations ({score_cmp}). "
+                f"Cross-modal reconstruction ({rec_val:.3f} {unit}, 90% interval [{lo:.3f}, {hi:.3f}]) "
+                f"was ACCEPTED for downstream use from {len(supp_peers)} supporting sensors across {supp_mods} "
+                f"(post-reconstruction reliability weight={rel:.3f}; does not verify physical sensor recovery)."
                 f"{singleton_note}"
             )
 

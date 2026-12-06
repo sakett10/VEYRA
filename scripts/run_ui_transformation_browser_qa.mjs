@@ -123,18 +123,38 @@ async function waitForAppSettled(cdp, timeoutMs = 25000) {
   await sleep(500);
 }
 
-async function capturePng(cdp, filename, fullPage = true) {
+async function capturePng(cdp, filename, fullPage = false) {
   await evalExpr(
     cdp,
     `(() => {
       window.scrollTo(0, 0);
-      for (const el of document.querySelectorAll('[data-testid="stAppViewContainer"], [data-testid="stMain"], [data-testid="stSidebar"]')) {
+      for (const el of document.querySelectorAll('[data-testid="stAppViewContainer"], [data-testid="stMain"], [data-testid="stSidebar"], [data-testid="stSidebarContent"], [data-testid="stSidebarUserContent"]')) {
         el.scrollTop = 0;
         el.scrollLeft = 0;
       }
+      // Reset any nested horizontally-scrolled container (scrollIntoView can leave the
+      // sidebar shifted, which clips its labels in the captured PNG).
+      const sb = document.querySelector('[data-testid="stSidebar"]');
+      if (sb) {
+        for (const el of sb.querySelectorAll('*')) {
+          if (el.scrollLeft) el.scrollLeft = 0;
+        }
+      }
+      // Streamlit persists the collapsed sidebar in localStorage; a previous mobile
+      // viewport can leave desktop screenshots without navigation. Re-expand it.
+      if (window.innerWidth > 900) {
+        const box = sb ? sb.getBoundingClientRect() : null;
+        if (!box || box.width < 80) {
+          const expandBtn =
+            document.querySelector('[data-testid="stExpandSidebarButton"] button') ||
+            document.querySelector('[data-testid="stSidebarCollapsedControl"] button') ||
+            document.querySelector('button[aria-label*="Open sidebar" i]');
+          if (expandBtn) expandBtn.click();
+        }
+      }
     })()`,
   );
-  await sleep(250);
+  await sleep(600);
   const shot = await cdp.send('Page.captureScreenshot', {
     format: 'png',
     captureBeyondViewport: fullPage,
@@ -161,6 +181,7 @@ async function clickSidebarRoute(cdp, label) {
   );
   await sleep(300);
 
+  // Specialist workspaces are permanently visible in the sidebar, so no expander step is needed.
   const clicked = await evalExpr(
     cdp,
     `(() => {
@@ -169,7 +190,7 @@ async function clickSidebarRoute(cdp, label) {
       const labels = Array.from(sidebar.querySelectorAll('label'));
       for (const el of labels) {
         if ((el.innerText || '').trim().includes(${JSON.stringify(label)})) {
-          el.scrollIntoView({ block: 'center' });
+          el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
           el.click();
           return true;
         }
@@ -231,7 +252,7 @@ async function clickRadioLabel(cdp, substring) {
       for (const el of labels) {
         const txt = (el.innerText || '').trim();
         if (txt.includes(${JSON.stringify(substring)})) {
-          el.scrollIntoView({ block: 'center' });
+          el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
           el.click();
           return txt;
         }
@@ -439,7 +460,7 @@ async function main() {
     'Initial Overview ready',
     `(() => {
       const txt = document.body?.innerText || '';
-      return txt.includes('System Overview & Data Acquisition') && txt.includes('STATE: READY');
+      return txt.includes('EVIDENCE-GATED MULTISENSOR INTELLIGENCE') && txt.includes('How VEYRA works');
     })()`,
     35000,
   );
@@ -463,22 +484,38 @@ async function main() {
   );
   await capturePng(cdp, '01_overview_initial.png');
 
-  // 2. Stage UCI Sample Dataset & run RA-EGCR analysis on Overview -> Completed
-  await clickButtonMatching(cdp, 'Load UCI Sample Dataset');
-  await clickButtonMatching(cdp, 'Validate and Analyse Dataset');
+  // 2. Begin Analysis -> Stage UCI Sample Dataset & run RA-EGCR analysis -> Results & Explanation
+  await clickButtonMatching(cdp, 'Begin Analysis');
   await waitForCondition(
     cdp,
-    'Overview populated after run',
+    'Analyze 4-step view loaded',
+    `(() => (document.querySelector('[data-testid="stMain"]')?.innerText || '').includes('1. Select dataset'))()`,
+  );
+  await clickButtonMatching(cdp, 'Load UCI Sample Dataset');
+  await clickButtonMatching(cdp, 'RUN INTELLIGENT ANALYSIS');
+  await waitForCondition(
+    cdp,
+    'Analyze completed',
     `(() => {
       const txt = document.querySelector('[data-testid="stMain"]')?.innerText || '';
-      return txt.includes('COMPLETED') && txt.includes('Data Provenance');
+      return txt.includes('COMPLETED') && txt.includes('4. Inspect results');
     })()`,
     45000,
   );
-  await capturePng(cdp, '05_overview_completed.png');
-  record('overview_after_completed_run', true, 'Overview loads UCI sample, executes RA-EGCR, displays COMPLETED state and provenance breakdown');
+  await capturePng(cdp, '05_analyze_completed.png');
+  await clickSidebarRoute(cdp, 'Results & Explanation');
+  await waitForCondition(
+    cdp,
+    'Results & Explanation loaded',
+    `(() => {
+      const txt = document.querySelector('[data-testid="stMain"]')?.innerText || '';
+      return txt.includes('Sensor-Level Results Table') && txt.includes('EvidenceGate');
+    })()`,
+  );
+  await capturePng(cdp, '05b_results_explanation.png');
+  record('analyze_and_results_completed_run', true, 'Analyze 4-step workflow executes RA-EGCR and Results & Explanation displays sensor table & provenance');
 
-  // 3. Cross-workspace jump from Overview to Sensor Intelligence
+  // 3. Cross-workspace jump from Results & Explanation to Sensor Intelligence
   await clickButtonMatching(cdp, 'Sensor Intelligence');
   await waitForCondition(
     cdp,
@@ -596,8 +633,8 @@ async function main() {
   await capturePng(cdp, '06_model_validation.png');
   record('model_validation_ground_truth_distinction', true, '4-row ground-truth distinction + UNAVAILABLE + held-out MAE 0.0246');
 
-  // 8. Evidence & Audit Provenance Ledger + Exports
-  await clickSidebarRoute(cdp, 'Evidence & Audit');
+  // 8. Evidence Audit Provenance Ledger + Exports
+  await clickSidebarRoute(cdp, 'Evidence Audit');
   await waitForCondition(
     cdp,
     'Evidence & Audit ledger',
@@ -624,7 +661,8 @@ async function main() {
 
   // 9. Multi-viewport responsive check
   const viewports = [
-    { name: '1600x1000', width: 1600, height: 1000, mobile: false },
+    { name: '1920x1080', width: 1920, height: 1080, mobile: false },
+    { name: '1440x900', width: 1440, height: 900, mobile: false },
     { name: '1366x768', width: 1366, height: 768, mobile: false },
     { name: '1024x768', width: 1024, height: 768, mobile: false },
     { name: '768x1024', width: 768, height: 1024, mobile: true },
@@ -639,7 +677,7 @@ async function main() {
       deviceScaleFactor: 1,
       mobile: vp.mobile,
     });
-    for (const route of ['Overview', 'Recovery Studio']) {
+    for (const route of ['Overview', 'Analyze', 'Results & Explanation', 'Recovery Studio']) {
       await clickSidebarRoute(cdp, route);
       await sleep(350);
       const m = await collectLayoutMetrics(cdp, vp);

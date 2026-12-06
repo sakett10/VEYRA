@@ -31,23 +31,25 @@ def test_ui_transformation_5workspaces_navigation_jumps_and_reject_studio() -> N
     assert not at.exception and not at.error
     assert get_execution_state(at.session_state) == "Ready"
 
-    # Load UCI sample -> run analysis -> Completed
+    # Navigate to Analyze -> Load UCI sample -> run analysis -> Completed
+    at.sidebar.radio[0].set_value("Analyze").run(timeout=60)
     [b for b in at.button if b.key == "btn_load_uci"][0].click().run(timeout=60)
     [b for b in at.button if b.key == "btn_analyse_dataset"][0].click().run(timeout=60)
     assert not at.exception and not at.error
     assert get_execution_state(at.session_state) == "Completed"
 
-    # Overview jump button -> Sensor Intelligence
-    [b for b in at.button if b.key == "ov_jump_si"][0].click().run(timeout=60)
+    # Results & Explanation jump button -> Sensor Intelligence in Advanced Laboratory
+    at.sidebar.radio[0].set_value("Results & Explanation").run(timeout=60)
+    [b for b in at.button if b.key == "res_adv_si"][0].click().run(timeout=60)
     assert not at.exception and not at.error
-    assert at.sidebar.radio[0].value == "Sensor Intelligence"
+    assert at.sidebar.radio[1].value == "Sensor Intelligence"
 
     # Switch sensor & modality filter in Sensor Intelligence
     [s for s in at.selectbox if s.key == "si_selected_sensor"][0].select("FS1").run(timeout=60)
     assert not at.exception and not at.error
 
     # Switch to Recovery Studio & test BOTH Deterministic Permitted and Multi-Sensor REJECT Outage
-    at.sidebar.radio[0].set_value("Recovery Studio").run(timeout=60)
+    at.sidebar.radio[1].set_value("Recovery Studio").run(timeout=60)
     assert not at.exception and not at.error
 
     [r for r in at.radio if r.key == "rs_preset_mode"][0].set_value(
@@ -58,9 +60,9 @@ def test_ui_transformation_5workspaces_navigation_jumps_and_reject_studio() -> N
     assert "EVIDENCE GATE: REJECT" in md_all and "REJECTED" in md_all
 
     # Check Model Validation & Evidence Audit
-    at.sidebar.radio[0].set_value("Model Validation").run(timeout=60)
+    at.sidebar.radio[1].set_value("Model Validation").run(timeout=60)
     assert not at.exception and not at.error
-    at.sidebar.radio[0].set_value("Evidence & Audit").run(timeout=60)
+    at.sidebar.radio[1].set_value("Evidence Audit").run(timeout=60)
     assert not at.exception and not at.error
 
 
@@ -138,6 +140,7 @@ def test_phase4_twelve_negative_scenarios_and_execution_states() -> None:
     # 10 & 11. Repeated execution & Reset during completed experiment
     at = AppTest.from_file(str(ROOT / "dashboard" / "app.py"), default_timeout=120)
     at.run(timeout=120)
+    at.sidebar.radio[0].set_value("Analyze").run(timeout=60)
     [b for b in at.button if b.key == "btn_load_uci"][0].click().run(timeout=60)
     [b for b in at.button if b.key == "btn_analyse_dataset"][0].click().run(timeout=60)
     assert get_execution_state(at.session_state) == "Completed"

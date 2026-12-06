@@ -17,7 +17,7 @@ Before modifying any code, the existing repository state, raw dataset files, his
 - **Entry Points & Pipeline:**
   - Dashboard entry point: `dashboard/app.py` (6-page Streamlit application: `Workspace`, `Dataset inspection`, `Analysis results`, `Model validation`, `Demonstration lab`, `Documentation`).
   - Core inference pipeline: `src/veyra/ra_egcr/pipeline.py` (`RAEGCRPipeline`), `src/veyra/product/ingestion/` (17-module multi-format ingestion package), `src/veyra/product/explanations.py` (7-state evidence model & export builder), `src/veyra/product/analysis_runner.py` (progress-aware runner), `src/veyra/ra_egcr/recovery.py` (dwell-time quarantine & recovery monitor).
-  - Model artifact: `data/experimental/ra_egcr_p29/ra_egcr_pipeline_v1.joblib` (frozen; not retrained or altered during this audit).
+  - Model artifact: no standalone frozen joblib exists in the repository. The pipeline is reconstructed from the frozen raw UCI data by `dashboard.state.load_veyra_system()` and cached at `.cache/veyra_dashboard_system.joblib` (frozen configuration; not retrained or altered during this audit). *(Corrected 2026-12-05: an earlier revision cited `data/experimental/ra_egcr_p29/ra_egcr_pipeline_v1.joblib`, which does not exist.)*
 
 ---
 

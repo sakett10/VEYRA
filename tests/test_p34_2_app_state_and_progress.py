@@ -316,7 +316,8 @@ def test_p34_2d_apptest_blocks_stale_exports_after_config_change() -> None:
     at = AppTest.from_file(str(app_path), default_timeout=120)
     at.run(timeout=120)
 
-    # Load UCI sample -> run analysis -> verify Evidence & Audit renders cleanly
+    # Navigate to Analyze -> Load UCI sample -> run analysis -> verify Evidence Audit renders cleanly
+    at.sidebar.radio[0].set_value("Analyze").run(timeout=60)
     [b for b in at.button if b.key == "btn_load_uci"][0].click().run(timeout=60)
     [b for b in at.button if b.key == "btn_analyse_dataset"][0].click().run(timeout=60)
     assert "veyra_analysis" in at.session_state
@@ -324,7 +325,7 @@ def test_p34_2d_apptest_blocks_stale_exports_after_config_change() -> None:
 
     # Simulate Step 2 configuration change mutating staged signature while analysis still holds old_sig
     at.session_state["veyra_staged"]["source_signature"] = f"{orig_sig}_modified_cfg"
-    at.sidebar.radio[0].set_value("Evidence & Audit").run(timeout=60)
+    at.sidebar.radio[1].set_value("Evidence Audit").run(timeout=60)
     assert not at.exception
     # Must show stale warning and block rendering of Evidence & Audit exports
     warn_texts = [w.value for w in at.warning]

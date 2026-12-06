@@ -74,8 +74,8 @@ def test_b2_overview_focuses_flagged_cycle_when_cycle_zero_is_healthy() -> None:
     assert "Healthy (Consistent)" not in md_text
     assert int(at.session_state["ov_cycle_idx"]) == 3
 
-    # Navigate to Evidence & Audit with stale oversized ea_cycle_idx=10 -> must safely clamp to 0
+    # Navigate to Evidence Audit with stale oversized ea_cycle_idx=10 -> must safely clamp to 0
     at.session_state["ea_cycle_idx"] = 10
-    at.sidebar.radio[0].set_value("Evidence & Audit").run(timeout=60)
+    at.sidebar.radio[1].set_value("Evidence Audit").run(timeout=60)
     assert not at.exception and not at.error
     assert int(at.session_state["ea_cycle_idx"]) == 0

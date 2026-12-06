@@ -5,3 +5,11 @@ backgroundColor = "#0B101B"
 secondaryBackgroundColor = "#121926"
 textColor = "#EEF2F8"
 font = "sans serif"
+
+[browser]
+# VEYRA is an offline research prototype: disable Streamlit's own usage telemetry
+# so no network egress occurs during an on-stage demonstration.
+gatherUsageStats = false
+
+[server]
+headless = true

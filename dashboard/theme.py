@@ -215,6 +215,63 @@ def inject_theme_css() -> None:
             color: {PALETTE["muted_fg"]} !important;
             border-color: {PALETTE["border"]};
         }}
+        .veyra-answer-grid {{
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 236px), 1fr));
+            gap: 10px;
+            margin-block: 2px 14px;
+        }}
+        .veyra-answer-card {{
+            background-color: {PALETTE["surface"]};
+            border: 1px solid {PALETTE["border"]};
+            border-radius: 6px;
+            padding: 12px 14px;
+            min-inline-size: 0;
+        }}
+        .veyra-answer-q {{
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            color: {PALETTE["muted"]} !important;
+            margin-block-end: 6px;
+        }}
+        .veyra-answer-a {{
+            font-size: 0.87rem;
+            line-height: 1.5;
+            color: {PALETTE["text"]};
+            white-space: normal;
+            overflow-wrap: break-word;
+        }}
+        .veyra-flow {{
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+            gap: 10px;
+            margin-block: 4px 12px;
+        }}
+        .veyra-flow-step {{
+            background-color: {PALETTE["surface"]};
+            border: 1px solid {PALETTE["border"]};
+            border-radius: 6px;
+            padding: 10px 12px;
+            min-inline-size: 0;
+        }}
+        .veyra-flow-step-info {{ border-inline-start: 3px solid {PALETTE["primary"]}; }}
+        .veyra-flow-step-warn {{ border-inline-start: 3px solid {PALETTE["warning"]}; }}
+        .veyra-flow-step-fail {{ border-inline-start: 3px solid {PALETTE["critical"]}; }}
+        .veyra-flow-step-pass {{ border-inline-start: 3px solid {PALETTE["success"]}; }}
+        .veyra-flow-title {{
+            font-size: 0.86rem;
+            font-weight: 700;
+            margin-block-end: 4px;
+        }}
+        .veyra-flow-body {{
+            font-size: 0.80rem;
+            line-height: 1.45;
+            color: {PALETTE["muted"]};
+            white-space: normal;
+            overflow-wrap: break-word;
+        }}
         .veyra-stepper {{
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));

@@ -1,0 +1,42 @@
+{
+  "dataset": "UCI Condition Monitoring of Hydraulic Systems (ID 447)",
+  "raw_archive_sha256": "24128aad2ee45eea7e6b63ebbd9992cdf25d0483a2cebefbfc13bc69079af1f2",
+  "raw_profile_sha256": "867987ca884b2f0fd607ad3918329eba887d095af2befa21122cea518eaa584a",
+  "expected_cycles": 2205,
+  "physical_channels": [
+    "PS1",
+    "PS2",
+    "PS3",
+    "PS4",
+    "PS5",
+    "PS6",
+    "EPS1",
+    "FS1",
+    "FS2",
+    "TS1",
+    "TS2",
+    "TS3",
+    "TS4",
+    "VS1"
+  ],
+  "excluded_virtual_channels": [
+    "CE",
+    "CP",
+    "SE"
+  ],
+  "purge_margin_m": 3,
+  "seed": 20261201,
+  "assignments": [
+    "primary",
+    "A2",
+    "A3",
+    "loco_c3",
+    "loco_c20",
+    "loco_c100",
+    "inner_F1",
+    "inner_F2",
+    "inner_F3",
+    "inner_F4"
+  ],
+  "total_manifest_rows": 22050
+}

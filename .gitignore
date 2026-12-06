@@ -39,6 +39,20 @@ data/synthetic/*
 data/splits/*
 !data/splits/.gitkeep
 
+# --- Submission artefacts (9 files, ~22 MB) -------------------------------------
+#     Derived from UCI ID 447 (CC BY 4.0); attribution and modification notice in data/README.md.
+#     These are the files a fresh clone needs to launch and to reproduce the published
+#     integrity checks. Everything else under data/ stays ignored: the ~600 MB raw archive,
+#     the benign-missingness variant, caches and temporary files.
+!data/processed/cycle_features_14ch.csv
+!data/processed/cycle_features_metadata.json
+!data/synthetic/synthetic_benchmark_14ch.csv
+!data/synthetic/synthetic_metadata.csv
+!data/synthetic/channel_scales_train.json
+!data/synthetic/recovery_episodes.csv
+!data/splits/uci_hydraulic_split_manifest.csv
+!data/splits/manifest_metadata.json
+
 # Model checkpoints and large model files
 models/checkpoints/*
 !models/checkpoints/.gitkeep
@@ -63,4 +77,7 @@ desktop.ini
 
 # Generated caches and experimental datasets
 .cache/
-data/experimental/
+# NOTE: `data/experimental/` ignores its *contents* rather than the directory itself, so that the
+# one benchmark the dashboard prefers and six test modules read can be re-included below.
+data/experimental/*
+!data/experimental/missingness_aware_benchmark_154f.csv

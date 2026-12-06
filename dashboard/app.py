@@ -21,10 +21,12 @@ from dashboard.state import (  # noqa: E402
     run_analysis_into_state,
 )
 from dashboard.theme import execution_state_badge, inject_theme_css  # noqa: E402
+from dashboard.views.analyze import render_analyze  # noqa: E402
 from dashboard.views.evidence_audit import render_evidence_audit  # noqa: E402
 from dashboard.views.model_validation import render_model_validation  # noqa: E402
 from dashboard.views.overview import render_overview  # noqa: E402
 from dashboard.views.recovery_studio import render_recovery_studio  # noqa: E402
+from dashboard.views.results_explanation import render_results_explanation  # noqa: E402
 from dashboard.views.sensor_intelligence import render_sensor_intelligence  # noqa: E402
 
 # Backward-compatible export alias for tests/scripts
@@ -32,11 +34,22 @@ _run_analysis_into_state = run_analysis_into_state
 
 PRIMARY_NAV: tuple[str, ...] = (
     "Overview",
+    "Analyze",
+    "Results & Explanation",
+)
+
+ADVANCED_LAB_TOOLS: tuple[str, ...] = (
+    "Primary workflow",
     "Sensor Intelligence",
     "Recovery Studio",
+    "Evidence Audit",
     "Model Validation",
-    "Evidence & Audit",
 )
+
+
+def _on_primary_nav_change() -> None:
+    """Return to primary view when user selects a top-level navigation item."""
+    st.session_state["veyra_adv_nav"] = "Primary workflow"
 
 
 def main() -> None:
@@ -49,7 +62,24 @@ def main() -> None:
 
     st.sidebar.markdown("### VEYRA")
     st.sidebar.caption("Evidence-Gated Multisensor Intelligence (SenseFusion)")
-    section = st.sidebar.radio("Workstation Views", PRIMARY_NAV, index=0, key="veyra_nav")
+    section = st.sidebar.radio(
+        "Navigation",
+        PRIMARY_NAV,
+        index=0,
+        key="veyra_nav",
+        on_change=_on_primary_nav_change,
+    )
+
+    st.sidebar.markdown("**Specialist workspaces**")
+    st.sidebar.caption(
+        "Demonstration and forensic tools. Pick the first entry to return to the guided workflow."
+    )
+    adv_tool = st.sidebar.radio(
+        "Specialist tools",
+        ADVANCED_LAB_TOOLS,
+        index=0,
+        key="veyra_adv_nav",
+    )
 
     st.sidebar.divider()
     sidebar_exec = st.sidebar.empty()
@@ -63,16 +93,21 @@ def main() -> None:
         st.error(f"Failed to initialize VEYRA pipeline: {exc}")
         return
 
-    if section == "Overview":
+    if adv_tool != "Primary workflow":
+        if adv_tool == "Sensor Intelligence":
+            render_sensor_intelligence(system)
+        elif adv_tool == "Recovery Studio":
+            render_recovery_studio(system)
+        elif adv_tool == "Evidence Audit":
+            render_evidence_audit(system)
+        else:
+            render_model_validation(system)
+    elif section == "Overview":
         render_overview(system)
-    elif section == "Sensor Intelligence":
-        render_sensor_intelligence(system)
-    elif section == "Recovery Studio":
-        render_recovery_studio(system)
-    elif section == "Model Validation":
-        render_model_validation(system)
+    elif section == "Analyze":
+        render_analyze(system)
     else:
-        render_evidence_audit(system)
+        render_results_explanation(system)
 
     # Render sidebar execution & dataset status AFTER page execution so same-rerun
     # uploads, config edits, failures, and runs never display stale sidebar status.

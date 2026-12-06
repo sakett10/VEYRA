@@ -18,7 +18,7 @@
 
 ## 2. Before vs. After Impact (`DEF-001` — Zero Model Changes)
 
-Evaluating the exact same frozen `RA-EGCR` model (`ra_egcr_pipeline_v1.joblib`) across all 14 physical sensors on held-out UCI test cycle `384` at `2.5σ`:
+Evaluating the exact same frozen `RA-EGCR` configuration — loaded through `dashboard.state.load_veyra_system()`, with no weight, threshold or calibration altered by this remediation — across all 14 physical sensors on held-out UCI test cycle `384` at `2.5σ`. *(Corrected 2026-12-05: an earlier revision named a `ra_egcr_pipeline_v1.joblib` artifact that does not exist in this repository.)*
 
 | Fault Family | Before Fix (Feature-Space Hack) | After Fix (Raw UCI Waveform Injection) | Net Improvement |
 |---|---:|---:|---|
